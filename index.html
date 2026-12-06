@@ -219,7 +219,7 @@
           <span class="text-[11px] bg-sky-500/20 text-sky-300 border border-sky-400/30 px-2 py-0.5 rounded-full font-normal">HPI-CL-6 Rev 02</span>
           <span class="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full font-semibold">True A4 (210×297mm)</span>
         </h1>
-        <p class="text-[11px] text-slate-400">ระบบสร้างและกรอกใบงานบริการแบบเรียลไทม์ แสดงผลไฟล์ PDF ขนาดจริง A4 ทั้งหน้าจอและการพิมพ์</p>
+        <p class="text-[11px] text-slate-400">ระบบสร้างและกรอกใบงานบริการแบบเรียลไทม์ โหลดไฟล์ PDF และ JSON อัตโนมัติเมื่อเปิดหน้าเว็บ</p>
       </div>
     </div>
 
@@ -288,29 +288,29 @@
         <!-- COMBINED TAB: SMART TEXT PARSER + FORM FIELDS EDITOR -->
         <section id="tab-form" class="tab-pane space-y-4">
 
-          <!-- Quick Built-in PDF Buttons Card (Every Device on Netlify - No Dropdown) -->
+          <!-- Quick Repository PDF & JSON Templates Card -->
           <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <h2 class="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
                 <i data-lucide="file-check-2" class="w-4 h-4 text-emerald-600"></i>
-                เลือกไฟล์ PDF ในระบบ (พร้อมใช้ทุกเครื่องบน Netlify)
+                ฟอร์ม PDF + JSON ในระบบ (โหลดอัตโนมัติทุกเครื่อง)
               </h2>
-              <span class="text-[10px] font-semibold bg-emerald-600 text-white px-2 py-0.5 rounded-full shrink-0">Global PDFs</span>
+              <span class="text-[10px] font-semibold bg-emerald-600 text-white px-2 py-0.5 rounded-full shrink-0">Auto PDF+JSON</span>
             </div>
 
-            <!-- Instant Clickable PDF Buttons Container (Rendered Dynamically) -->
-            <div id="sidebar-global-pdf-buttons" class="grid grid-cols-1 gap-1.5" role="group" aria-label="เลือกไฟล์ PDF ในระบบ"></div>
+            <!-- Instant Clickable PDF+JSON Buttons Container (Rendered Dynamically) -->
+            <div id="sidebar-global-pdf-buttons" class="grid grid-cols-1 gap-1.5" role="group" aria-label="เลือกไฟล์ PDF และ JSON ในระบบ"></div>
 
             <p class="text-[11px] text-emerald-800 leading-snug">
-              กดปุ่มเลือกไฟล์ PDF ได้ทันทีโดยไม่ต้องเปิดเมนูย่อย แสดงผลขนาดจริง A4 (<strong>210 × 297 mm</strong>) คงสัดส่วนแท้จริงเสมอ
+              เปิดหน้าเว็บแล้วระบบจะโหลดไฟล์ <strong>PDF</strong> คู่กับพิกัดตำแหน่ง <strong>JSON</strong> จากโฟลเดอร์เว็บโดยอัตโนมัติ (<strong>210 × 297 mm</strong>)
             </p>
           </div>
 
-          <!-- Saved Positions Manager Placed Directly Below "เลือกไฟล์ PDF ในระบบ (พร้อมใช้ทุกเครื่องบน Netlify)" -->
+          <!-- Saved Positions Manager Placed Directly Below -->
           <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2.5 shadow-2xs">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-600"></i> ตำแหน่งที่บันทึกไว้
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-600"></i> ตำแหน่งที่บันทึกไว้ (JSON Presets)
               </span>
               <div class="flex items-center gap-1.5">
                 <button
@@ -359,7 +359,7 @@
 
             <div id="saved-positions-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5">
               <div class="text-[11px] text-slate-400 text-center py-2.5 border border-dashed border-slate-200 rounded-lg">
-                ยังไม่มีตำแหน่งที่บันทึกไว้ — พิมพ์ชื่อแล้วกด "บันทึกเพิ่ม" หรือกด Import ไฟล์ JSON
+                กำลังโหลดชุดตำแหน่ง JSON จากระบบ...
               </div>
             </div>
 
@@ -739,16 +739,16 @@
         <!-- TAB 2: PDF TEMPLATES (GLOBAL BUILT-IN + LOCAL SAVED) -->
         <section id="tab-layout" class="tab-pane hidden space-y-4">
 
-          <!-- Global Built-in PDFs Library (Available on Every Device / Netlify) -->
+          <!-- Global Repository PDFs + JSONs Library -->
           <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-bold text-emerald-950 uppercase tracking-wider flex items-center gap-1.5">
-                <i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-600"></i> ไฟล์ PDF ในตัวระบบ (ใช้ได้ทุกเครื่องบน Netlify)
+                <i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-600"></i> ไฟล์ PDF + JSON บน GitHub Pages (โหลดอัตโนมัติ)
               </h3>
               <span id="global-pdf-count" class="text-[11px] font-semibold bg-emerald-600 text-white px-2 py-0.5 rounded-full">0 ไฟล์</span>
             </div>
             <p class="text-[11px] text-emerald-800 leading-relaxed">
-              ไฟล์ PDF ในส่วนนี้ถูกฝังไว้ในหน้าเว็บโดยตรง เมื่อ Deploy ขึ้น <strong>netlify.app</strong> แล้ว ไม่ว่าจะเปิดจากคอมพิวเตอร์ มือถือ หรือเบราว์เซอร์เครื่องไหน ก็สามารถกดเลือกไฟล์ PDF ขนาดจริง A4 ได้ทันที
+              ระบบดึงไฟล์ <strong>HPI.pdf / HPI.json</strong>, <strong>GSB - Job Service Report.pdf / GSB.json</strong> และ <strong>AGS.pdf / AGS.json</strong> จากโฟลเดอร์เดียวกับหน้าเว็บขึ้นมาแสดงผลและจัดตำแหน่งให้อัตโนมัติทันทีที่เปิดหน้าเว็บ
             </p>
             <div id="global-pdf-list" class="space-y-2"></div>
           </div>
@@ -851,7 +851,7 @@
       <!-- Sticky Top Toolbar: Quick PDF Buttons, Global Font Size Quick Controls, True A4 (100%) Button & Zoom Controls -->
       <div class="no-print sticky top-0 z-30 mb-4 bg-slate-800/95 backdrop-blur text-white px-3 py-1.5 rounded-2xl sm:rounded-full shadow-lg flex flex-wrap items-center justify-center gap-1.5 text-xs w-fit mx-auto max-w-full">
         <span class="font-medium text-emerald-300 flex items-center gap-1 shrink-0">
-          <i data-lucide="file-text" class="w-3.5 h-3.5"></i> ไฟล์ PDF:
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i> ฟอร์ม PDF+JSON:
         </span>
         <div id="top-quick-pdf-buttons" class="flex flex-wrap items-center gap-1" role="group" aria-label="ปุ่มเลือกไฟล์ PDF ด่วน"></div>
         <button type="button" onclick="document.getElementById('bg-file-input').click()" class="bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1 cursor-pointer transition shrink-0" title="อัปโหลดไฟล์ PDF เพิ่มเติม">
@@ -888,7 +888,7 @@
               <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center mb-3">
                 <i data-lucide="file-plus-2" class="w-7 h-7"></i>
               </div>
-              <div class="text-base font-bold text-slate-800">กดปุ่มเลือกไฟล์ PDF ด้านบน หรือคลิกเพื่ออัปโหลดไฟล์ PDF</div>
+              <div class="text-base font-bold text-slate-800">กำลังโหลดไฟล์ PDF และ JSON อัตโนมัติ...</div>
               <p class="text-xs text-slate-500 mt-1 max-w-sm">แสดงผลกระดาษและไฟล์ PDF ขนาดจริง A4 (210 × 297 mm) พร้อมระบบลากวางและย่อ/ขยายกรอบ</p>
             </div>
 
@@ -929,7 +929,11 @@
     }
 
     // =========================================================================
-    // GLOBAL EMBEDDED PDF CATALOG (TRUE A4 MEDIA BOX [0 0 595.28 841.89])
+    // REPOSITORY PDF + JSON TEMPLATES (AUTO-LOADED FROM SAME GITHUB PAGES FOLDER)
+    // Files in https://ipoolnatt.github.io/pdf/:
+    //   - HPI.pdf + HPI.json
+    //   - GSB - Job Service Report.pdf + GSB.json
+    //   - AGS.pdf + AGS.json
     // =========================================================================
     function createCleanBlankA4PdfBase64(titleText = 'A4 Form Template') {
       const safeTitle = String(titleText).replace(/[()\\]/g, '');
@@ -976,32 +980,103 @@ startxref
       return btoa(pdfContent);
     }
 
-    const GLOBAL_EMBEDDED_PDFS = [
+    // Primary hosted templates matching your GitHub repository files exactly
+    const REPO_TEMPLATES = [
       {
-        id: 'global_hp_cso_a4',
-        name: 'HP Customer Service Order (HPI-CL-6 Rev 02)',
-        shortLabel: 'HP CSO (HPI-CL-6)',
-        description: 'ฟอร์มใบงานบริการลูกค้า HP ขนาดจริง A4 (210×297 mm)',
-        pdfBase64: createCleanBlankA4PdfBase64('HP Customer Service Order HPI-CL-6 Rev 02'),
+        id: 'repo_hpi',
+        name: 'HPI (HPI.pdf + HPI.json)',
+        shortLabel: 'HPI',
+        description: 'ฟอร์ม HP Customer Service Order พร้อมพิกัด HPI.json',
+        pdfFile: 'HPI.pdf',
+        jsonFile: 'HPI.json',
+        fallbackPdfBase64: createCleanBlankA4PdfBase64('HPI - HP Customer Service Order'),
         page: 1
       },
       {
-        id: 'global_service_report_a4',
-        name: 'Service Report / Job Sheet (A4)',
-        shortLabel: 'Service Report',
-        description: 'ฟอร์มรายงานการเข้าบริการและซ่อมบำรุงขนาดจริง A4',
-        pdfBase64: createCleanBlankA4PdfBase64('Service Report / Job Sheet'),
+        id: 'repo_gsb',
+        name: 'GSB - Job Service Report (GSB.pdf + GSB.json)',
+        shortLabel: 'GSB Report',
+        description: 'ฟอร์ม GSB Job Service Report พร้อมพิกัด GSB.json',
+        pdfFile: 'GSB - Job Service Report.pdf',
+        jsonFile: 'GSB.json',
+        fallbackPdfBase64: createCleanBlankA4PdfBase64('GSB - Job Service Report'),
         page: 1
       },
       {
-        id: 'global_blank_a4_overlay',
-        name: 'Blank A4 Overlay Sheet (พิมพ์ทับแบบฟอร์มเปล่า)',
-        shortLabel: 'Blank A4',
-        description: 'แผ่นกระดาษ A4 ขนาดจริงสำหรับจัดวางตำแหน่งข้อความหรือพิมพ์ทับฟอร์มกระดาษ',
-        pdfBase64: createCleanBlankA4PdfBase64('Blank A4 Overlay Sheet'),
+        id: 'repo_ags',
+        name: 'AGS (AGS.pdf + AGS.json)',
+        shortLabel: 'AGS',
+        description: 'ฟอร์ม AGS Service Report พร้อมพิกัด AGS.json',
+        pdfFile: 'AGS.pdf',
+        jsonFile: 'AGS.json',
+        fallbackPdfBase64: createCleanBlankA4PdfBase64('AGS Service Report'),
         page: 1
       }
     ];
+
+    // Resolve URL relative to current folder (works on https://ipoolnatt.github.io/pdf/ and subpaths)
+    function resolveRepoAssetUrl(fileName) {
+      if (!fileName) return '';
+      const encodedName = encodeURIComponent(fileName);
+      try {
+        // Ensure directory base URL has trailing slash if hosted under /pdf or /pdf/
+        let baseHref = window.location.href.split('#')[0].split('?')[0];
+        if (!baseHref.endsWith('/') && !/\.[a-zA-Z0-9]+$/.test(baseHref)) {
+          baseHref += '/';
+        }
+        return new URL(encodedName, baseHref).toString();
+      } catch (e) {
+        return `./${encodedName}`;
+      }
+    }
+
+    async function fetchRepoPdfBytes(fileName) {
+      const candidateUrls = [
+        resolveRepoAssetUrl(fileName),
+        `./${encodeURIComponent(fileName)}`,
+        `https://ipoolnatt.github.io/pdf/${encodeURIComponent(fileName)}`
+      ];
+      const uniqueUrls = [...new Set(candidateUrls)];
+
+      for (const url of uniqueUrls) {
+        try {
+          const resp = await fetch(url, { cache: 'no-cache' });
+          if (resp.ok) {
+            const buf = await resp.arrayBuffer();
+            if (buf && buf.byteLength > 10) {
+              return new Uint8Array(buf);
+            }
+          }
+        } catch (err) {
+          // Try next candidate URL
+        }
+      }
+      return null;
+    }
+
+    async function fetchRepoJsonObject(fileName) {
+      const candidateUrls = [
+        resolveRepoAssetUrl(fileName),
+        `./${encodeURIComponent(fileName)}`,
+        `https://ipoolnatt.github.io/pdf/${encodeURIComponent(fileName)}`
+      ];
+      const uniqueUrls = [...new Set(candidateUrls)];
+
+      for (const url of uniqueUrls) {
+        try {
+          const resp = await fetch(url, { cache: 'no-cache' });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data && typeof data === 'object') {
+              return data;
+            }
+          }
+        } catch (err) {
+          // Try next candidate URL
+        }
+      }
+      return null;
+    }
 
     function ensurePdfJsReady() {
       if (!window.pdfjsLib) {
@@ -1166,7 +1241,7 @@ Solution :
       primaryEmail: { label: 'Primary Email', x: 132, y: 214, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
       customerSignName: { label: 'Customer Sign', x: 35, y: 274, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
       customerSignDate: { label: 'Customer Date', x: 42, y: 282, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
-      engineerSignName: { label: 'Engineer Sign', x: 135, y: 274, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      engineerSignName: { label: 'Engineer Sign', x: 135, y: 274, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 0, alignY: 'top' },
       engineerSignDate: { label: 'Engineer Date', x: 142, y: 282, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' }
     };
 
@@ -1221,6 +1296,271 @@ Solution :
     let activeSavedPdfId = '';
     let activeGlobalPdfId = '';
     let currentPrintScaleMode = '1.00';
+
+    // =========================================================================
+    // APPLY PARSED JSON PAYLOAD (USED BOTH FOR AUTO-LOAD & MANUAL IMPORT)
+    // =========================================================================
+    function applyJsonConfigurationPayload(parsed, fallbackLabel = 'JSON Template', silent = false) {
+      if (!parsed || typeof parsed !== 'object') return false;
+
+      let importedCount = 0;
+      let importedCustomFields = null;
+
+      if (Array.isArray(parsed.positions)) {
+        parsed.positions.forEach((rawItem, idx) => {
+          if (!rawItem || typeof rawItem !== 'object' || !rawItem.coords) return;
+          const presetName = (rawItem.name || `${fallbackLabel} #${idx + 1}`).toString().trim();
+          const normCoords = normalizeCoordsObject(rawItem.coords);
+          const itemCustomFields = normalizeCustomFieldsFromCoords(
+            rawItem.coords,
+            Array.isArray(rawItem.customFields) ? rawItem.customFields : undefined
+          );
+
+          const existingIdx = savedPositionsList.findIndex(
+            existing => existing.name.toLowerCase() === presetName.toLowerCase()
+          );
+
+          if (existingIdx >= 0) {
+            savedPositionsList[existingIdx] = {
+              ...savedPositionsList[existingIdx],
+              name: presetName,
+              coords: normCoords,
+              customFields: itemCustomFields,
+              updatedAt: rawItem.updatedAt || Date.now()
+            };
+          } else {
+            savedPositionsList.unshift({
+              id: rawItem.id || `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              name: presetName,
+              coords: normCoords,
+              customFields: itemCustomFields,
+              updatedAt: rawItem.updatedAt || Date.now()
+            });
+          }
+          importedCount++;
+        });
+
+        if (Array.isArray(parsed.currentCustomFields)) {
+          importedCustomFields = normalizeCustomFieldsFromCoords(parsed.currentCoords, parsed.currentCustomFields);
+        } else if (Array.isArray(parsed.customFields)) {
+          importedCustomFields = normalizeCustomFieldsFromCoords(parsed.currentCoords, parsed.customFields);
+        }
+
+        if (parsed.currentCoords && typeof parsed.currentCoords === 'object') {
+          customCoords = normalizeCoordsObject(parsed.currentCoords);
+          if (!importedCustomFields) {
+            importedCustomFields = normalizeCustomFieldsFromCoords(parsed.currentCoords, undefined);
+          }
+        } else if (savedPositionsList.length > 0) {
+          const targetPreset = (parsed.activePositionId && savedPositionsList.find(p => p.id === parsed.activePositionId))
+            || savedPositionsList[0];
+          customCoords = JSON.parse(JSON.stringify(targetPreset.coords));
+          activePositionId = targetPreset.id;
+          if (!importedCustomFields && Array.isArray(targetPreset.customFields)) {
+            importedCustomFields = JSON.parse(JSON.stringify(targetPreset.customFields));
+          }
+        }
+      } else if (Array.isArray(parsed)) {
+        parsed.forEach((rawItem, idx) => {
+          if (!rawItem || typeof rawItem !== 'object' || !rawItem.coords) return;
+          const presetName = (rawItem.name || `${fallbackLabel} #${idx + 1}`).toString().trim();
+          const normCoords = normalizeCoordsObject(rawItem.coords);
+          const itemCustomFields = normalizeCustomFieldsFromCoords(
+            rawItem.coords,
+            Array.isArray(rawItem.customFields) ? rawItem.customFields : undefined
+          );
+          const existingIdx = savedPositionsList.findIndex(
+            existing => existing.name.toLowerCase() === presetName.toLowerCase()
+          );
+          if (existingIdx >= 0) {
+            savedPositionsList[existingIdx] = {
+              ...savedPositionsList[existingIdx],
+              name: presetName,
+              coords: normCoords,
+              customFields: itemCustomFields,
+              updatedAt: Date.now()
+            };
+          } else {
+            savedPositionsList.unshift({
+              id: `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              name: presetName,
+              coords: normCoords,
+              customFields: itemCustomFields,
+              updatedAt: Date.now()
+            });
+          }
+          importedCount++;
+        });
+        if (savedPositionsList.length > 0) {
+          customCoords = JSON.parse(JSON.stringify(savedPositionsList[0].coords));
+          activePositionId = savedPositionsList[0].id;
+          if (Array.isArray(savedPositionsList[0].customFields)) {
+            importedCustomFields = JSON.parse(JSON.stringify(savedPositionsList[0].customFields));
+          }
+        }
+      } else if (parsed.coords && typeof parsed.coords === 'object') {
+        const presetName = (parsed.name || fallbackLabel).trim();
+        const normCoords = normalizeCoordsObject(parsed.coords);
+        const itemCustomFields = normalizeCustomFieldsFromCoords(
+          parsed.coords,
+          Array.isArray(parsed.customFields) ? parsed.customFields : undefined
+        );
+        const existingIdx = savedPositionsList.findIndex(
+          existing => existing.name.toLowerCase() === presetName.toLowerCase()
+        );
+        const newId = existingIdx >= 0 ? savedPositionsList[existingIdx].id : `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const entryObj = {
+          id: newId,
+          name: presetName,
+          coords: normCoords,
+          customFields: itemCustomFields,
+          updatedAt: Date.now()
+        };
+        if (existingIdx >= 0) {
+          savedPositionsList[existingIdx] = entryObj;
+        } else {
+          savedPositionsList.unshift(entryObj);
+        }
+        activePositionId = newId;
+        customCoords = JSON.parse(JSON.stringify(normCoords));
+        importedCustomFields = itemCustomFields;
+        importedCount = 1;
+      } else {
+        const normCoords = normalizeCoordsObject(parsed);
+        const itemCustomFields = normalizeCustomFieldsFromCoords(parsed, undefined);
+        const presetName = fallbackLabel.trim();
+        const existingIdx = savedPositionsList.findIndex(
+          existing => existing.name.toLowerCase() === presetName.toLowerCase()
+        );
+        const newId = existingIdx >= 0 ? savedPositionsList[existingIdx].id : `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const entryObj = {
+          id: newId,
+          name: presetName,
+          coords: normCoords,
+          customFields: itemCustomFields,
+          updatedAt: Date.now()
+        };
+        if (existingIdx >= 0) {
+          savedPositionsList[existingIdx] = entryObj;
+        } else {
+          savedPositionsList.unshift(entryObj);
+        }
+        activePositionId = newId;
+        customCoords = JSON.parse(JSON.stringify(normCoords));
+        importedCustomFields = itemCustomFields;
+        importedCount = 1;
+      }
+
+      if (importedCount === 0) return false;
+
+      if (Array.isArray(importedCustomFields)) {
+        // Keep user's typed values if field ID already exists, otherwise use JSON value
+        const prevValuesById = new Map((formData.customFields || []).map(f => [f.id, f.value]));
+        formData.customFields = importedCustomFields.map(f => ({
+          ...f,
+          value: prevValuesById.has(f.id) && prevValuesById.get(f.id) !== ''
+            ? prevValuesById.get(f.id)
+            : f.value
+        }));
+        persistCustomFieldsToStorage();
+        renderCustomFieldsUI();
+      }
+
+      syncAllCustomFieldCoords();
+      localStorage.setItem('hp_cso_layout_preset_v3', JSON.stringify(customCoords));
+      persistSavedPositionsToStorage();
+      renderSavedPositionsUI();
+
+      if (selectedFieldKey && customCoords[selectedFieldKey]) {
+        selectFieldForInspector(selectedFieldKey);
+      }
+      syncGlobalFontSizeControls(getRepresentativeFontSizePt());
+      renderCustomDraggableLayer();
+
+      if (!silent) {
+        showToast(`โหลดไฟล์พิกัด JSON "${fallbackLabel}" (${importedCount} ชุด) เรียบร้อยแล้ว`, 'success');
+      }
+      return true;
+    }
+
+    // Pre-fetch all repository JSON files in background on startup so all presets are ready immediately
+    async function preloadAllRepoJsonPresets() {
+      for (const tpl of REPO_TEMPLATES) {
+        if (!tpl.jsonFile) continue;
+        try {
+          const jsonObj = await fetchRepoJsonObject(tpl.jsonFile);
+          if (jsonObj) {
+            const label = tpl.jsonFile.replace(/\.json$/i, '');
+            // Store into savedPositionsList without overwriting active selection yet
+            if (Array.isArray(jsonObj.positions)) {
+              jsonObj.positions.forEach((rawItem, idx) => {
+                if (!rawItem || !rawItem.coords) return;
+                const presetName = (rawItem.name || `${label} #${idx + 1}`).toString().trim();
+                const normCoords = normalizeCoordsObject(rawItem.coords);
+                const itemCustomFields = normalizeCustomFieldsFromCoords(
+                  rawItem.coords,
+                  Array.isArray(rawItem.customFields) ? rawItem.customFields : undefined
+                );
+                const existingIdx = savedPositionsList.findIndex(
+                  existing => existing.name.toLowerCase() === presetName.toLowerCase()
+                );
+                if (existingIdx >= 0) {
+                  savedPositionsList[existingIdx] = {
+                    ...savedPositionsList[existingIdx],
+                    name: presetName,
+                    coords: normCoords,
+                    customFields: itemCustomFields,
+                    updatedAt: rawItem.updatedAt || Date.now()
+                  };
+                } else {
+                  savedPositionsList.push({
+                    id: rawItem.id || `repo_pos_${tpl.id}_${idx}`,
+                    name: presetName,
+                    coords: normCoords,
+                    customFields: itemCustomFields,
+                    updatedAt: rawItem.updatedAt || Date.now()
+                  });
+                }
+              });
+            } else {
+              const rawCoords = (jsonObj.currentCoords && typeof jsonObj.currentCoords === 'object')
+                ? jsonObj.currentCoords
+                : ((jsonObj.coords && typeof jsonObj.coords === 'object') ? jsonObj.coords : jsonObj);
+              const normCoords = normalizeCoordsObject(rawCoords);
+              const itemCustomFields = normalizeCustomFieldsFromCoords(
+                rawCoords,
+                Array.isArray(jsonObj.currentCustomFields) ? jsonObj.currentCustomFields : jsonObj.customFields
+              );
+              const presetName = (jsonObj.name || `${label} (Auto)`).toString().trim();
+              const existingIdx = savedPositionsList.findIndex(
+                existing => existing.name.toLowerCase() === presetName.toLowerCase()
+              );
+              if (existingIdx >= 0) {
+                savedPositionsList[existingIdx] = {
+                  ...savedPositionsList[existingIdx],
+                  name: presetName,
+                  coords: normCoords,
+                  customFields: itemCustomFields,
+                  updatedAt: Date.now()
+                };
+              } else {
+                savedPositionsList.push({
+                  id: `repo_pos_${tpl.id}`,
+                  name: presetName,
+                  coords: normCoords,
+                  customFields: itemCustomFields,
+                  updatedAt: Date.now()
+                });
+              }
+            }
+          }
+        } catch (err) {
+          // Ignore individual fetch errors
+        }
+      }
+      persistSavedPositionsToStorage();
+      renderSavedPositionsUI();
+    }
 
     // =========================================================================
     // GLOBAL FONT SIZE CONTROLLER (ALL FIELDS SIMULTANEOUSLY)
@@ -1318,24 +1658,42 @@ Solution :
     }
 
     // =========================================================================
-    // UNIVERSAL PDF SELECTION (INSTANT CLICKABLE BUTTONS - NO DROPDOWN)
+    // UNIVERSAL PDF + JSON SELECTION (AUTO-LOAD FROM GITHUB PAGES REPO)
     // =========================================================================
-    async function selectPdfById(pdfId) {
+    async function selectPdfById(pdfId, options = {}) {
       if (!pdfId) return;
+      const { silent = false } = options;
 
-      const globalItem = GLOBAL_EMBEDDED_PDFS.find(item => item.id === pdfId);
-      if (globalItem && globalItem.pdfBase64) {
+      const repoTemplate = REPO_TEMPLATES.find(item => item.id === pdfId);
+      if (repoTemplate) {
         try {
-          const bytes = base64ToUint8Array(globalItem.pdfBase64);
-          currentPdfDataUrl = globalItem.pdfBase64;
-          currentPdfDoc = await loadPdfDocumentFromBytes(bytes);
-          currentPdfPage = Math.min(globalItem.page || 1, currentPdfDoc.numPages);
-          activeGlobalPdfId = globalItem.id;
+          // Fetch real PDF and matching JSON concurrently from the hosted repository
+          const [fetchedPdfBytes, fetchedJsonObj] = await Promise.all([
+            fetchRepoPdfBytes(repoTemplate.pdfFile),
+            fetchRepoJsonObject(repoTemplate.jsonFile)
+          ]);
+
+          let pdfBytesToUse = fetchedPdfBytes;
+          let isFromRepo = true;
+
+          if (!pdfBytesToUse && repoTemplate.fallbackPdfBase64) {
+            pdfBytesToUse = base64ToUint8Array(repoTemplate.fallbackPdfBase64);
+            isFromRepo = false;
+          }
+
+          if (!pdfBytesToUse) {
+            throw new Error(`Unable to load ${repoTemplate.pdfFile}`);
+          }
+
+          currentPdfDataUrl = arrayBufferToBase64(pdfBytesToUse.buffer);
+          currentPdfDoc = await loadPdfDocumentFromBytes(pdfBytesToUse);
+          currentPdfPage = Math.min(repoTemplate.page || 1, currentPdfDoc.numPages);
+          activeGlobalPdfId = repoTemplate.id;
           activeSavedPdfId = '';
-          localStorage.setItem(ACTIVE_PDF_SELECTION_KEY, globalItem.id);
+          localStorage.setItem(ACTIVE_PDF_SELECTION_KEY, repoTemplate.id);
 
           const nameInput = document.getElementById('pdf-template-name');
-          if (nameInput) nameInput.value = globalItem.name;
+          if (nameInput) nameInput.value = repoTemplate.name;
 
           const pageControls = document.getElementById('pdf-page-controls');
           if (pageControls) {
@@ -1343,12 +1701,30 @@ Solution :
           }
 
           await renderPdfPage(currentPdfPage);
+
+          let jsonApplied = false;
+          if (fetchedJsonObj) {
+            const jsonLabel = repoTemplate.jsonFile.replace(/\.json$/i, '');
+            jsonApplied = applyJsonConfigurationPayload(fetchedJsonObj, jsonLabel, true);
+          }
+
           renderAll();
           await refreshAllPdfSelectorsUI();
-          showToast(`เลือกไฟล์ PDF "${globalItem.name}" (ขนาดจริง A4) แล้ว`, 'success');
+
+          if (!silent) {
+            if (isFromRepo && jsonApplied) {
+              showToast(`โหลด "${repoTemplate.pdfFile}" คู่กับพิกัด "${repoTemplate.jsonFile}" สำเร็จแล้ว`, 'success');
+            } else if (isFromRepo) {
+              showToast(`โหลดไฟล์ "${repoTemplate.pdfFile}" (ขนาดจริง A4) สำเร็จแล้ว`, 'success');
+            } else {
+              showToast(`เปิดฟอร์ม "${repoTemplate.shortLabel}" สำเร็จแล้ว`, 'info');
+            }
+          }
         } catch (err) {
-          console.error('Failed to open global PDF:', err);
-          showToast('ไม่สามารถเปิดไฟล์ PDF ในระบบได้', 'warning');
+          console.error('Failed to open repository PDF/JSON:', err);
+          if (!silent) {
+            showToast(`ไม่สามารถเปิดไฟล์ ${repoTemplate.pdfFile} ได้`, 'warning');
+          }
         }
         return;
       }
@@ -1366,12 +1742,12 @@ Solution :
 
       const globalCountEl = document.getElementById('global-pdf-count');
       if (globalCountEl) {
-        globalCountEl.textContent = `${GLOBAL_EMBEDDED_PDFS.length} ไฟล์`;
+        globalCountEl.textContent = `${REPO_TEMPLATES.length} ชุด`;
       }
 
       const globalListEl = document.getElementById('global-pdf-list');
       if (globalListEl) {
-        globalListEl.innerHTML = GLOBAL_EMBEDDED_PDFS.map(item => {
+        globalListEl.innerHTML = REPO_TEMPLATES.map(item => {
           const isSelected = activeGlobalPdfId === item.id;
           return `
             <button type="button" onclick="selectPdfById('${escapeHtml(item.id)}')" aria-pressed="${isSelected}" class="w-full text-left p-2.5 rounded-lg border transition cursor-pointer flex items-center justify-between gap-2 ${isSelected ? 'bg-white border-emerald-500 shadow-xs ring-1 ring-emerald-400' : 'bg-white/80 hover:bg-white border-emerald-200'}">
@@ -1380,7 +1756,7 @@ Solution :
                   <span>${escapeHtml(item.name)}</span>
                   ${isSelected ? '<span class="text-[9px] bg-emerald-600 text-white px-1.5 py-0.2 rounded-full">กำลังเปิด</span>' : ''}
                 </div>
-                <div class="text-[10px] text-slate-500 truncate">${escapeHtml(item.description || 'ไฟล์ PDF พร้อมใช้งานทุกเครื่อง')}</div>
+                <div class="text-[10px] text-slate-500 truncate">${escapeHtml(item.description || 'ไฟล์ PDF + JSON ในระบบ')}</div>
               </div>
               <span class="text-[10px] font-semibold ${isSelected ? 'text-white bg-emerald-600 border-emerald-600' : 'text-emerald-700 bg-emerald-50 border-emerald-200'} border px-2 py-0.5 rounded shrink-0">${isSelected ? 'เปิดอยู่' : 'กดเลือก'}</span>
             </button>
@@ -1390,10 +1766,10 @@ Solution :
 
       const currentSelectedId = activeGlobalPdfId || activeSavedPdfId || '';
 
-      // 1) Sidebar instant-click PDF buttons ("เลือกไฟล์ PDF ในระบบ (พร้อมใช้ทุกเครื่องบน Netlify)")
+      // 1) Sidebar instant-click PDF + JSON buttons
       const sidebarButtonsEl = document.getElementById('sidebar-global-pdf-buttons');
       if (sidebarButtonsEl) {
-        const globalBtnsHtml = GLOBAL_EMBEDDED_PDFS.map(item => {
+        const globalBtnsHtml = REPO_TEMPLATES.map(item => {
           const isSelected = item.id === currentSelectedId;
           return `
             <button
@@ -1443,11 +1819,11 @@ Solution :
         sidebarButtonsEl.innerHTML = globalBtnsHtml + localBtnsHtml;
       }
 
-      // 2) Top preview bar instant-click PDF buttons (no dropdown)
+      // 2) Top preview bar instant-click PDF + JSON buttons
       const topQuickButtonsEl = document.getElementById('top-quick-pdf-buttons');
       if (topQuickButtonsEl) {
         const allQuickItems = [
-          ...GLOBAL_EMBEDDED_PDFS.map(g => ({ id: g.id, label: g.shortLabel || g.name })),
+          ...REPO_TEMPLATES.map(g => ({ id: g.id, label: g.shortLabel || g.name })),
           ...localList.map(l => ({ id: l.id, label: l.name }))
         ];
         topQuickButtonsEl.innerHTML = allQuickItems.map(item => {
@@ -1478,7 +1854,7 @@ Solution :
         if (!localList.length) {
           listEl.innerHTML = `
             <div class="text-xs text-slate-400 text-center py-3 bg-white border border-dashed border-slate-200 rounded-lg">
-              ยังไม่มีไฟล์ PDF ที่เพิ่มในเครื่องนี้ — สามารถกดเลือกไฟล์ PDF ในระบบด้านบนได้ทันที
+              ยังไม่มีไฟล์ PDF ที่เพิ่มในเครื่องนี้ — ระบบโหลดไฟล์จาก GitHub Pages ให้อัตโนมัติแล้ว
             </div>
           `;
         } else {
@@ -2168,7 +2544,7 @@ Solution :
         await deletePdfRecordFromDB(id);
         if (activeSavedPdfId === id) {
           activeSavedPdfId = '';
-          await selectPdfById(GLOBAL_EMBEDDED_PDFS[0].id);
+          await selectPdfById(REPO_TEMPLATES[0].id);
         }
         await refreshSavedPdfUI();
         showToast('ลบไฟล์ PDF ที่บันทึกในเครื่องเรียบร้อยแล้ว', 'info');
@@ -2484,177 +2860,11 @@ Solution :
         });
 
         const parsed = JSON.parse(text);
-        if (!parsed || typeof parsed !== 'object') {
-          throw new Error('Invalid JSON structure');
-        }
-
-        let importedCount = 0;
-        let importedCustomFields = null;
-
-        if (Array.isArray(parsed.positions)) {
-          parsed.positions.forEach((rawItem, idx) => {
-            if (!rawItem || typeof rawItem !== 'object' || !rawItem.coords) return;
-            const presetName = (rawItem.name || `ตำแหน่งที่นำเข้า #${idx + 1}`).toString().trim();
-            const normCoords = normalizeCoordsObject(rawItem.coords);
-            const itemCustomFields = normalizeCustomFieldsFromCoords(
-              rawItem.coords,
-              Array.isArray(rawItem.customFields) ? rawItem.customFields : undefined
-            );
-
-            const existingIdx = savedPositionsList.findIndex(
-              existing => existing.name.toLowerCase() === presetName.toLowerCase()
-            );
-
-            if (existingIdx >= 0) {
-              savedPositionsList[existingIdx] = {
-                ...savedPositionsList[existingIdx],
-                name: presetName,
-                coords: normCoords,
-                customFields: itemCustomFields,
-                updatedAt: rawItem.updatedAt || Date.now()
-              };
-            } else {
-              savedPositionsList.unshift({
-                id: rawItem.id || `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-                name: presetName,
-                coords: normCoords,
-                customFields: itemCustomFields,
-                updatedAt: rawItem.updatedAt || Date.now()
-              });
-            }
-            importedCount++;
-          });
-
-          if (Array.isArray(parsed.currentCustomFields)) {
-            importedCustomFields = normalizeCustomFieldsFromCoords(parsed.currentCoords, parsed.currentCustomFields);
-          } else if (Array.isArray(parsed.customFields)) {
-            importedCustomFields = normalizeCustomFieldsFromCoords(parsed.currentCoords, parsed.customFields);
-          }
-
-          if (parsed.currentCoords && typeof parsed.currentCoords === 'object') {
-            customCoords = normalizeCoordsObject(parsed.currentCoords);
-            if (!importedCustomFields) {
-              importedCustomFields = normalizeCustomFieldsFromCoords(parsed.currentCoords, undefined);
-            }
-            syncAllCustomFieldCoords();
-            localStorage.setItem('hp_cso_layout_preset_v3', JSON.stringify(customCoords));
-          } else if (savedPositionsList.length > 0) {
-            customCoords = JSON.parse(JSON.stringify(savedPositionsList[0].coords));
-            activePositionId = savedPositionsList[0].id;
-            if (!importedCustomFields && Array.isArray(savedPositionsList[0].customFields)) {
-              importedCustomFields = JSON.parse(JSON.stringify(savedPositionsList[0].customFields));
-            }
-            syncAllCustomFieldCoords();
-            localStorage.setItem('hp_cso_layout_preset_v3', JSON.stringify(customCoords));
-          }
-        } else if (Array.isArray(parsed)) {
-          parsed.forEach((rawItem, idx) => {
-            if (!rawItem || typeof rawItem !== 'object' || !rawItem.coords) return;
-            const presetName = (rawItem.name || `ตำแหน่งที่นำเข้า #${idx + 1}`).toString().trim();
-            const normCoords = normalizeCoordsObject(rawItem.coords);
-            const itemCustomFields = normalizeCustomFieldsFromCoords(
-              rawItem.coords,
-              Array.isArray(rawItem.customFields) ? rawItem.customFields : undefined
-            );
-            const existingIdx = savedPositionsList.findIndex(
-              existing => existing.name.toLowerCase() === presetName.toLowerCase()
-            );
-            if (existingIdx >= 0) {
-              savedPositionsList[existingIdx] = {
-                ...savedPositionsList[existingIdx],
-                name: presetName,
-                coords: normCoords,
-                customFields: itemCustomFields,
-                updatedAt: Date.now()
-              };
-            } else {
-              savedPositionsList.unshift({
-                id: `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-                name: presetName,
-                coords: normCoords,
-                customFields: itemCustomFields,
-                updatedAt: Date.now()
-              });
-            }
-            importedCount++;
-          });
-          if (savedPositionsList.length > 0) {
-            customCoords = JSON.parse(JSON.stringify(savedPositionsList[0].coords));
-            activePositionId = savedPositionsList[0].id;
-            if (Array.isArray(savedPositionsList[0].customFields)) {
-              importedCustomFields = JSON.parse(JSON.stringify(savedPositionsList[0].customFields));
-            }
-            syncAllCustomFieldCoords();
-            localStorage.setItem('hp_cso_layout_preset_v3', JSON.stringify(customCoords));
-          }
-        } else if (parsed.coords && typeof parsed.coords === 'object') {
-          const presetName = (parsed.name || file.name.replace(/\.json$/i, '') || 'ตำแหน่งที่นำเข้า').trim();
-          const normCoords = normalizeCoordsObject(parsed.coords);
-          const itemCustomFields = normalizeCustomFieldsFromCoords(
-            parsed.coords,
-            Array.isArray(parsed.customFields) ? parsed.customFields : undefined
-          );
-          const existingIdx = savedPositionsList.findIndex(
-            existing => existing.name.toLowerCase() === presetName.toLowerCase()
-          );
-          const newId = existingIdx >= 0 ? savedPositionsList[existingIdx].id : `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-          const entryObj = {
-            id: newId,
-            name: presetName,
-            coords: normCoords,
-            customFields: itemCustomFields,
-            updatedAt: Date.now()
-          };
-          if (existingIdx >= 0) {
-            savedPositionsList[existingIdx] = entryObj;
-          } else {
-            savedPositionsList.unshift(entryObj);
-          }
-          activePositionId = newId;
-          customCoords = JSON.parse(JSON.stringify(normCoords));
-          importedCustomFields = itemCustomFields;
-          syncAllCustomFieldCoords();
-          localStorage.setItem('hp_cso_layout_preset_v3', JSON.stringify(customCoords));
-          importedCount = 1;
-        } else {
-          const normCoords = normalizeCoordsObject(parsed);
-          const itemCustomFields = normalizeCustomFieldsFromCoords(parsed, undefined);
-          const presetName = (file.name.replace(/\.json$/i, '') || 'ตำแหน่งที่นำเข้า').trim();
-          const newId = `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-          savedPositionsList.unshift({
-            id: newId,
-            name: presetName,
-            coords: normCoords,
-            customFields: itemCustomFields,
-            updatedAt: Date.now()
-          });
-          activePositionId = newId;
-          customCoords = JSON.parse(JSON.stringify(normCoords));
-          importedCustomFields = itemCustomFields;
-          syncAllCustomFieldCoords();
-          localStorage.setItem('hp_cso_layout_preset_v3', JSON.stringify(customCoords));
-          importedCount = 1;
-        }
-
-        if (importedCount === 0) {
+        const fallbackLabel = file.name.replace(/\.json$/i, '') || 'ตำแหน่งที่นำเข้า';
+        const ok = applyJsonConfigurationPayload(parsed, fallbackLabel, false);
+        if (!ok) {
           throw new Error('No valid position presets found in JSON');
         }
-
-        if (Array.isArray(importedCustomFields)) {
-          formData.customFields = importedCustomFields;
-          syncAllCustomFieldCoords();
-          persistCustomFieldsToStorage();
-          renderCustomFieldsUI();
-        }
-
-        persistSavedPositionsToStorage();
-        renderSavedPositionsUI();
-        if (selectedFieldKey && customCoords[selectedFieldKey]) {
-          selectFieldForInspector(selectedFieldKey);
-        }
-        syncGlobalFontSizeControls(getRepresentativeFontSizePt());
-        renderCustomDraggableLayer();
-        showToast(`นำเข้าตำแหน่งสำเร็จ (${importedCount} ชุด) พร้อมช่องเพิ่มเติมเรียบร้อยแล้ว`, 'success');
       } catch (err) {
         console.error('Import positions JSON error:', err);
         showToast('ไฟล์ JSON ไม่ถูกต้องหรือไม่ใช่ไฟล์ตำแหน่งที่ส่งออกไว้', 'warning');
@@ -3476,7 +3686,7 @@ Solution :
       showToast('ล้างข้อมูลในใบงานทั้งหมดแล้ว', 'info');
     }
 
-    // Boot Application in True A4 Mode (100% / 210mm x 297mm)
+    // Boot Application & Automatically Load PDF + JSON from GitHub Pages Folder
     window.addEventListener('DOMContentLoaded', async () => {
       try {
         ensurePdfJsReady();
@@ -3523,18 +3733,34 @@ Solution :
 
         await refreshSavedPdfUI();
 
-        const lastSelectedId = localStorage.getItem(ACTIVE_PDF_SELECTION_KEY) || GLOBAL_EMBEDDED_PDFS[0]?.id || '';
-        if (lastSelectedId) {
-          const isGlobal = GLOBAL_EMBEDDED_PDFS.some(g => g.id === lastSelectedId);
-          if (isGlobal) {
-            await selectPdfById(lastSelectedId);
+        // Support optional URL query ?form=gsb | ?form=ags | ?form=hpi
+        const urlParams = new URLSearchParams(window.location.search);
+        const queryForm = (urlParams.get('form') || '').trim().toLowerCase();
+        const queryMatchedTemplate = queryForm
+          ? REPO_TEMPLATES.find(t => t.id === `repo_${queryForm}` || t.shortLabel.toLowerCase().includes(queryForm))
+          : null;
+
+        const initialSelectionId =
+          queryMatchedTemplate?.id ||
+          localStorage.getItem(ACTIVE_PDF_SELECTION_KEY) ||
+          REPO_TEMPLATES[0]?.id ||
+          '';
+
+        // Automatically fetch and load the active PDF + its matching JSON on page load
+        if (initialSelectionId) {
+          const isRepoTpl = REPO_TEMPLATES.some(g => g.id === initialSelectionId);
+          if (isRepoTpl) {
+            await selectPdfById(initialSelectionId, { silent: false });
           } else {
-            await loadSavedPdfById(lastSelectedId);
-            if (!currentPdfDoc && GLOBAL_EMBEDDED_PDFS[0]) {
-              await selectPdfById(GLOBAL_EMBEDDED_PDFS[0].id);
+            await loadSavedPdfById(initialSelectionId);
+            if (!currentPdfDoc && REPO_TEMPLATES[0]) {
+              await selectPdfById(REPO_TEMPLATES[0].id, { silent: false });
             }
           }
         }
+
+        // Also preload the remaining JSON preset files (HPI.json, GSB.json, AGS.json) into the saved presets list
+        await preloadAllRepoJsonPresets();
       } catch (err) {
         console.error('Initialization error:', err);
       }
