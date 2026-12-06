@@ -101,6 +101,35 @@
       z-index: 30;
     }
 
+    /* Inline direct text editing state on PDF field */
+    .draggable-field.inline-editing-field {
+      cursor: text !important;
+      user-select: text !important;
+      background-color: #ffffff !important;
+      outline: 2px solid #0284c7 !important;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
+      z-index: 55 !important;
+    }
+    .inline-field-editor {
+      width: 100%;
+      min-width: 18mm;
+      height: 100%;
+      min-height: 5mm;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: both;
+      padding: 0;
+      margin: 0;
+      color: #000000;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      line-height: inherit;
+      text-align: inherit;
+      box-sizing: border-box;
+    }
+
     /* Mouse delete button shown on field hover/selection in edit mode */
     .field-delete-btn {
       display: none;
@@ -127,8 +156,8 @@
       background: #be123c;
       transform: scale(1.15);
     }
-    .adjust-mode-active .draggable-field:hover .field-delete-btn,
-    .adjust-mode-active .draggable-field.selected-field .field-delete-btn {
+    .adjust-mode-active .draggable-field:not(.inline-editing-field):hover .field-delete-btn,
+    .adjust-mode-active .draggable-field:not(.inline-editing-field).selected-field .field-delete-btn {
       display: flex;
     }
 
@@ -165,7 +194,7 @@
       background: #0284c7;
       transform: scale(1.2);
     }
-    .adjust-mode-active .draggable-field.selected-field .resize-handle {
+    .adjust-mode-active .draggable-field:not(.inline-editing-field).selected-field .resize-handle {
       display: block;
     }
     .resize-handle.handle-nw { top: -4px; left: -4px; cursor: nwse-resize; }
@@ -270,7 +299,7 @@
           <span class="text-[11px] bg-sky-500/20 text-sky-300 border border-sky-400/30 px-2 py-0.5 rounded-full font-normal">HPI-CL-6 Rev 02</span>
           <span class="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full font-semibold">True A4 (210×297mm)</span>
         </h1>
-        <p class="text-[11px] text-slate-400">ระบบสร้างและกรอกใบงานบริการแบบเรียลไทม์ โหลดไฟล์ PDF และ JSON อัตโนมัติเมื่อเปิดหน้าเว็บ</p>
+        <p class="text-[11px] text-slate-400">ระบบสร้างและกรอกใบงานบริการแบบเรียลไทม์ ดับเบิลคลิกบนข้อความหน้า PDF เพื่อแก้ได้ทันที</p>
       </div>
     </div>
 
@@ -782,6 +811,7 @@
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-bold text-slate-700 truncate">ช่องที่เลือก: <span id="insp-field-name" class="text-sky-600">คลิกที่ข้อความบนใบงาน</span></span>
                 <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" id="insp-edit-text-btn" onclick="startInlineEditSelectedField()" class="hidden text-[10px] font-semibold text-sky-700 hover:text-white hover:bg-sky-600 border border-sky-200 px-2 py-0.5 rounded cursor-pointer transition">แก้ข้อความ</button>
                   <button type="button" id="insp-delete-field-btn" onclick="deleteSelectedCanvasField()" class="hidden text-[10px] font-semibold text-rose-600 hover:text-white hover:bg-rose-600 border border-rose-200 px-2 py-0.5 rounded cursor-pointer transition">ลบช่องนี้</button>
                   <button type="button" onclick="resetCustomPositions()" class="text-[10px] text-rose-600 hover:underline cursor-pointer">รีเซ็ตตำแหน่งเริ่มต้น</button>
                 </div>
@@ -950,7 +980,7 @@
               <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-lg p-2.5">
                 <div>
                   <span class="text-xs font-bold text-amber-900 block">โหมดลากและย่อ/ขยายกรอบ (Drag & 8-Way Resize)</span>
-                  <span class="text-[10px] text-amber-700">ลากตรงกลางเพื่อย้าย และลากปุ่ม 8 ทิศทางรอบกรอบเพื่อย่อ/ขยาย</span>
+                  <span class="text-[10px] text-amber-700">ดับเบิลคลิกข้อความเพื่อแก้โดยตรง • ลากย้าย • ลากปุ่ม 8 ทิศทางเพื่อย่อ/ขยาย</span>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer">
                   <input type="checkbox" id="toggle-adjust-mode" checked onchange="syncAdjustModeToggles(this.checked)" class="sr-only peer" />
@@ -978,7 +1008,7 @@
           <i data-lucide="upload" class="w-3 h-3"></i> อัปโหลด PDF
         </button>
         <div class="h-3.5 w-px bg-slate-600 hidden sm:block"></div>
-        <!-- Mouse Add & Delete Field Controls on PDF Sheet -->
+        <!-- Mouse Add & Edit/Delete Field Controls on PDF Sheet -->
         <button
           type="button"
           id="btn-draw-field-mode"
@@ -989,6 +1019,16 @@
         >
           <i data-lucide="plus-square" class="w-3 h-3"></i>
           <span>ลากเมาส์เพิ่ม Field</span>
+        </button>
+        <button
+          type="button"
+          id="btn-edit-selected-text"
+          onclick="startInlineEditSelectedField()"
+          class="hidden bg-sky-500 hover:bg-sky-400 text-slate-950 px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1 cursor-pointer transition shrink-0"
+          title="แก้ไขข้อความของ Field ที่เลือกอยู่บนหน้า PDF โดยตรง"
+        >
+          <i data-lucide="pencil" class="w-3 h-3"></i>
+          <span>แก้ข้อความ</span>
         </button>
         <button
           type="button"
@@ -1041,7 +1081,15 @@
 
             <!-- Floating quick action pill for the selected field on the PDF canvas -->
             <div id="canvas-field-action-pill" class="no-print hidden absolute z-50 bg-slate-900/95 text-white rounded-full px-2.5 py-1 shadow-lg flex items-center gap-1.5 text-[11px] font-semibold">
-              <span id="canvas-pill-label" class="max-w-[140px] truncate text-sky-300">Field</span>
+              <span id="canvas-pill-label" class="max-w-[130px] truncate text-sky-300">Field</span>
+              <button
+                type="button"
+                onclick="startInlineEditSelectedField()"
+                class="bg-sky-500 hover:bg-sky-400 text-slate-950 rounded-full px-2 py-0.5 text-[10px] font-bold flex items-center gap-1 cursor-pointer transition"
+                title="แก้ไขข้อความของ Field นี้โดยตรง"
+              >
+                <span>แก้ข้อความ</span>
+              </button>
               <button
                 type="button"
                 onclick="deleteSelectedCanvasField()"
@@ -1378,7 +1426,6 @@ Solution :
       ]
     };
 
-    // Section field groups for targeted clear-data buttons
     const SECTION_FIELD_GROUPS = {
       customer: {
         title: '1. ข้อมูลลูกค้า (Customer Details)',
@@ -1470,6 +1517,7 @@ Solution :
     let isAdjustMode = true;
     let isDrawFieldMode = false;
     let selectedFieldKey = null;
+    let inlineEditingFieldKey = null;
     let currentZoom = 1.00;
     let currentPdfDoc = null;
     let currentPdfPage = 1;
@@ -2230,6 +2278,9 @@ Solution :
       if (selectedFieldKey === coordKey) {
         selectedFieldKey = null;
       }
+      if (inlineEditingFieldKey === coordKey) {
+        inlineEditingFieldKey = null;
+      }
 
       persistCustomFieldsToStorage();
       renderCustomFieldsUI();
@@ -2244,6 +2295,10 @@ Solution :
       if (!key || !customCoords[key]) {
         showToast('ไม่พบ Field ที่ต้องการลบ', 'warning');
         return;
+      }
+
+      if (inlineEditingFieldKey === key) {
+        inlineEditingFieldKey = null;
       }
 
       const fieldLabel = customCoords[key].label || key;
@@ -2283,6 +2338,8 @@ Solution :
     function clearSelectedInspectorUI() {
       const nameEl = document.getElementById('insp-field-name');
       if (nameEl) nameEl.textContent = 'คลิกที่ข้อความบนใบงาน';
+      const editBtn = document.getElementById('insp-edit-text-btn');
+      if (editBtn) editBtn.classList.add('hidden');
       const delBtn = document.getElementById('insp-delete-field-btn');
       if (delBtn) delBtn.classList.add('hidden');
       ['insp-x', 'insp-y', 'insp-size', 'insp-width', 'insp-height'].forEach(id => {
@@ -2292,8 +2349,134 @@ Solution :
       syncCanvasActionPill();
     }
 
+    // =========================================================================
+    // DIRECT INLINE TEXT EDITING ON PDF CANVAS FIELDS
+    // =========================================================================
+    function applyEditedFieldValue(key, rawText, options = {}) {
+      const { syncLeftForm = true, rerender = false } = options;
+      if (!key) return;
+
+      const cleanedText = String(rawText ?? '');
+
+      if (key.startsWith('custom_')) {
+        const fieldId = key.replace(/^custom_/, '');
+        let target = (formData.customFields || []).find(f => f.id === fieldId);
+        if (!target) {
+          const labelFallback = customCoords[key]?.label || 'ช่องเพิ่มเติม';
+          target = { id: fieldId, label: labelFallback, value: cleanedText };
+          formData.customFields.push(target);
+        } else {
+          target.value = cleanedText;
+        }
+        persistCustomFieldsToStorage();
+        updateClearButtonVisibilityForId(fieldId, cleanedText);
+        if (syncLeftForm) {
+          const leftInput = document.querySelector(`[data-custom-input-id="${fieldId}"]`);
+          if (leftInput && leftInput.value !== cleanedText) {
+            leftInput.value = cleanedText;
+          } else {
+            renderCustomFieldsUI();
+          }
+        }
+      } else {
+        formData[key] = cleanedText;
+        updateClearButtonVisibilityForId(key, cleanedText);
+        if (syncLeftForm) {
+          document.querySelectorAll(`.form-sync[data-field="${key}"]`).forEach(el => {
+            if (el.value !== cleanedText) {
+              el.value = cleanedText;
+            }
+          });
+        }
+      }
+
+      if (rerender) {
+        renderCustomDraggableLayer();
+      }
+    }
+
+    function commitInlineEdit(key, nextValue, options = {}) {
+      const { showNotice = false } = options;
+      if (!key || inlineEditingFieldKey !== key) return;
+      inlineEditingFieldKey = null;
+
+      const cleaned = String(nextValue ?? '');
+      applyEditedFieldValue(key, cleaned, { syncLeftForm: true, rerender: true });
+
+      if (selectedFieldKey === key && customCoords[key]) {
+        selectFieldForInspector(key);
+      }
+
+      if (showNotice) {
+        const fieldLabel = customCoords[key]?.label || key;
+        showToast(`บันทึกข้อความ "${fieldLabel}" บนหน้า PDF แล้ว`, 'success');
+      }
+    }
+
+    function cancelInlineEdit(key) {
+      if (!key || inlineEditingFieldKey !== key) return;
+      inlineEditingFieldKey = null;
+      renderCustomDraggableLayer();
+      if (selectedFieldKey === key && customCoords[key]) {
+        selectFieldForInspector(key);
+      }
+    }
+
+    function startInlineEditFieldByKey(key) {
+      if (!key) return;
+      if (!customCoords[key]) {
+        ensureCustomFieldCoord({ id: key.replace(/^custom_/, ''), label: key });
+      }
+      if (isDrawFieldMode) {
+        setDrawFieldMode(false);
+      }
+
+      if (inlineEditingFieldKey && inlineEditingFieldKey !== key) {
+        const activeTextarea = document.querySelector(`.draggable-field[data-coord-key="${inlineEditingFieldKey}"] .inline-field-editor`);
+        if (activeTextarea) {
+          commitInlineEdit(inlineEditingFieldKey, activeTextarea.value, { showNotice: false });
+        } else {
+          inlineEditingFieldKey = null;
+        }
+      }
+
+      selectedFieldKey = key;
+      inlineEditingFieldKey = key;
+      renderCustomDraggableLayer();
+      selectFieldForInspector(key);
+
+      requestAnimationFrame(() => {
+        const editorEl = document.querySelector(`.draggable-field[data-coord-key="${key}"] .inline-field-editor`);
+        if (editorEl) {
+          editorEl.focus();
+          const endPos = editorEl.value.length;
+          try {
+            editorEl.setSelectionRange(endPos, endPos);
+          } catch (e) {
+            // Ignore selection errors on unsupported inputs
+          }
+        }
+      });
+    }
+
+    function startInlineEditSelectedField() {
+      if (!selectedFieldKey || !customCoords[selectedFieldKey]) {
+        showToast('กรุณาคลิกเลือก Field บนหน้า PDF ก่อนแก้ไขข้อความ', 'warning');
+        return;
+      }
+      startInlineEditFieldByKey(selectedFieldKey);
+    }
+
     function setDrawFieldMode(active) {
       isDrawFieldMode = !!active;
+      if (isDrawFieldMode && inlineEditingFieldKey) {
+        const activeTextarea = document.querySelector(`.draggable-field[data-coord-key="${inlineEditingFieldKey}"] .inline-field-editor`);
+        if (activeTextarea) {
+          commitInlineEdit(inlineEditingFieldKey, activeTextarea.value, { showNotice: false });
+        } else {
+          inlineEditingFieldKey = null;
+        }
+      }
       if (isDrawFieldMode && !isAdjustMode) {
         syncAdjustModeToggles(true);
       }
@@ -2332,8 +2515,18 @@ Solution :
 
       fieldsContainer.addEventListener('mousedown', (e) => {
         if (e.button !== 0) return;
-        if (e.target && e.target.closest && e.target.closest('.draggable-field')) {
+        const clickedFieldEl = e.target && e.target.closest ? e.target.closest('.draggable-field') : null;
+        if (clickedFieldEl) {
           return;
+        }
+
+        if (inlineEditingFieldKey) {
+          const activeTextarea = document.querySelector(`.draggable-field[data-coord-key="${inlineEditingFieldKey}"] .inline-field-editor`);
+          if (activeTextarea) {
+            commitInlineEdit(inlineEditingFieldKey, activeTextarea.value, { showNotice: false });
+          } else {
+            inlineEditingFieldKey = null;
+          }
         }
 
         const a4Rect = a4El.getBoundingClientRect();
@@ -3304,6 +3497,14 @@ Solution :
       if (!enabled && isDrawFieldMode) {
         setDrawFieldMode(false);
       }
+      if (!enabled && inlineEditingFieldKey) {
+        const activeTextarea = document.querySelector(`.draggable-field[data-coord-key="${inlineEditingFieldKey}"] .inline-field-editor`);
+        if (activeTextarea) {
+          commitInlineEdit(inlineEditingFieldKey, activeTextarea.value, { showNotice: false });
+        } else {
+          inlineEditingFieldKey = null;
+        }
+      }
       const canvas = document.getElementById('a4-canvas');
       if (enabled) {
         canvas.classList.add('adjust-mode-active');
@@ -3327,10 +3528,14 @@ Solution :
       const pillEl = document.getElementById('canvas-field-action-pill');
       const pillLabelEl = document.getElementById('canvas-pill-label');
       const topDelBtn = document.getElementById('btn-delete-selected-field');
+      const topEditBtn = document.getElementById('btn-edit-selected-text');
 
-      const hasSelection = !!(isAdjustMode && selectedFieldKey && customCoords[selectedFieldKey]);
+      const hasSelection = !!(selectedFieldKey && customCoords[selectedFieldKey] && inlineEditingFieldKey !== selectedFieldKey);
       if (topDelBtn) {
         topDelBtn.classList.toggle('hidden', !hasSelection);
+      }
+      if (topEditBtn) {
+        topEditBtn.classList.toggle('hidden', !hasSelection);
       }
 
       if (!pillEl) return;
@@ -3344,7 +3549,7 @@ Solution :
         pillLabelEl.textContent = cfg.label || selectedFieldKey;
       }
       const topMm = Math.max(1, +(cfg.y - 8.5).toFixed(1));
-      const leftMm = Math.max(2, Math.min(A4_WIDTH_MM - 45, +cfg.x.toFixed(1)));
+      const leftMm = Math.max(2, Math.min(A4_WIDTH_MM - 62, +cfg.x.toFixed(1)));
       pillEl.style.top = `${topMm}mm`;
       pillEl.style.left = `${leftMm}mm`;
       pillEl.classList.remove('hidden');
@@ -3361,12 +3566,13 @@ Solution :
         customCoords[key] = cfg;
         const val = getFieldValueForOverlay(key);
         const trimmedVal = val ? String(val).trim() : '';
+        const isInlineEditing = inlineEditingFieldKey === key;
         const isEmpty = !trimmedVal;
-        if (isEmpty && !isAdjustMode) return '';
+        if (isEmpty && !isAdjustMode && !isInlineEditing) return '';
 
-        const displayVal = isEmpty ? `[${cfg.label}]` : trimmedVal;
+        const displayVal = isEmpty ? `[${cfg.label}]` : String(val);
         const isSelected = selectedFieldKey === key ? 'selected-field' : '';
-        const emptyHintClass = isEmpty ? 'empty-field-hint opacity-35 text-sky-900 italic' : 'text-black';
+        const emptyHintClass = (isEmpty && !isInlineEditing) ? 'empty-field-hint opacity-35 text-sky-900 italic' : 'text-black';
 
         const hasWidth = cfg.widthMm > 0;
         const hasHeight = cfg.heightMm > 0;
@@ -3396,6 +3602,10 @@ Solution :
           boxStyleParts.push('box-sizing: border-box');
         }
 
+        const innerContentHtml = isInlineEditing
+          ? `<textarea class="inline-field-editor" data-edit-key="${key}" rows="1" placeholder="พิมพ์ข้อความ...">${escapeHtml(String(val || ''))}</textarea>`
+          : `<span class="field-text-span">${escapeHtml(displayVal)}</span>`;
+
         const deleteBtnHtml = `
           <button type="button" class="field-delete-btn" data-delete-key="${key}" title="ลบ Field นี้ด้วยเมาส์" aria-label="ลบ Field นี้">&times;</button>
         `;
@@ -3415,9 +3625,9 @@ Solution :
           <div
             data-coord-key="${key}"
             style="${boxStyleParts.join('; ')};"
-            class="draggable-field font-medium ${emptyHintClass} ${isSelected} ${hasBox ? 'has-box-frame' : ''}"
-            title="${escapeHtml(cfg.label)} (${cfg.alignX}/${cfg.alignY}) — ลากย้าย ลากขอบ/มุมย่อขยาย หรือกด × เพื่อลบ"
-          ><span class="field-text-span">${escapeHtml(displayVal)}</span>${deleteBtnHtml}${handlesHtml}</div>
+            class="draggable-field font-medium ${emptyHintClass} ${isSelected} ${hasBox ? 'has-box-frame' : ''} ${isInlineEditing ? 'inline-editing-field' : ''}"
+            title="${escapeHtml(cfg.label)} — ดับเบิลคลิกเพื่อแก้ข้อความ • ลากย้าย • ลากขอบ/มุมย่อขยาย"
+          >${innerContentHtml}${deleteBtnHtml}${handlesHtml}</div>
         `;
       }).join('');
 
@@ -3467,6 +3677,48 @@ Solution :
       const a4El = document.getElementById('a4-canvas');
 
       fields.forEach(el => {
+        const key = el.dataset.coordKey;
+        const inlineEditor = el.querySelector('.inline-field-editor');
+
+        if (inlineEditor) {
+          inlineEditor.addEventListener('mousedown', (e) => {
+            e.stopPropagation();
+          });
+          inlineEditor.addEventListener('dblclick', (e) => {
+            e.stopPropagation();
+          });
+          inlineEditor.addEventListener('input', (e) => {
+            applyEditedFieldValue(key, e.target.value, { syncLeftForm: true, rerender: false });
+          });
+          inlineEditor.addEventListener('keydown', (e) => {
+            e.stopPropagation();
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              cancelInlineEdit(key);
+            } else if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              commitInlineEdit(key, inlineEditor.value, { showNotice: true });
+            }
+          });
+          inlineEditor.addEventListener('blur', () => {
+            commitInlineEdit(key, inlineEditor.value, { showNotice: false });
+          });
+          return;
+        }
+
+        // Double-click any field directly on the PDF sheet to edit its text inline
+        el.addEventListener('dblclick', (e) => {
+          if (isDrawFieldMode) return;
+          if (e.target && e.target.closest && (
+            e.target.closest('.resize-handle') || e.target.closest('.field-delete-btn')
+          )) {
+            return;
+          }
+          e.preventDefault();
+          e.stopPropagation();
+          startInlineEditFieldByKey(key);
+        });
+
         const delBtn = el.querySelector('.field-delete-btn');
         if (delBtn) {
           delBtn.addEventListener('mousedown', (e) => {
@@ -3489,7 +3741,6 @@ Solution :
             e.stopPropagation();
 
             const dir = handle.dataset.resizeDir || 'se';
-            const key = el.dataset.coordKey;
             if (!key || !customCoords[key]) return;
 
             selectFieldForInspector(key);
@@ -3575,7 +3826,6 @@ Solution :
             return;
           }
           e.preventDefault();
-          const key = el.dataset.coordKey;
           selectFieldForInspector(key);
 
           const rect = a4El.getBoundingClientRect();
@@ -3625,6 +3875,8 @@ Solution :
         const norm = normalizeCoordEntry(cfg, DEFAULT_COORDS[key] || { label: key });
         customCoords[key] = norm;
         document.getElementById('insp-field-name').textContent = norm.label;
+        const editBtn = document.getElementById('insp-edit-text-btn');
+        if (editBtn) editBtn.classList.remove('hidden');
         const delBtn = document.getElementById('insp-delete-field-btn');
         if (delBtn) delBtn.classList.remove('hidden');
         syncInspectorInputsFromKey(key);
@@ -4029,6 +4281,12 @@ Solution :
     }
 
     function printFullForm() {
+      if (inlineEditingFieldKey) {
+        const activeTextarea = document.querySelector(`.draggable-field[data-coord-key="${inlineEditingFieldKey}"] .inline-field-editor`);
+        if (activeTextarea) {
+          commitInlineEdit(inlineEditingFieldKey, activeTextarea.value, { showNotice: false });
+        }
+      }
       applyPrintScale(currentPrintScaleMode);
       const canvas = document.getElementById('a4-canvas');
       canvas.classList.remove('overlay-only-mode');
@@ -4036,6 +4294,12 @@ Solution :
     }
 
     function printOverlayOnly() {
+      if (inlineEditingFieldKey) {
+        const activeTextarea = document.querySelector(`.draggable-field[data-coord-key="${inlineEditingFieldKey}"] .inline-field-editor`);
+        if (activeTextarea) {
+          commitInlineEdit(inlineEditingFieldKey, activeTextarea.value, { showNotice: false });
+        }
+      }
       applyPrintScale(currentPrintScaleMode);
       const canvas = document.getElementById('a4-canvas');
       canvas.classList.add('overlay-only-mode');
