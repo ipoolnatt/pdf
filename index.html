@@ -270,7 +270,7 @@
   <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
 
     <!-- LEFT PANEL: Editor & Controls -->
-    <aside class="no-print w-full lg:w-[460px] xl:w-[510px] bg-white border-r border-slate-200 flex flex-col h-1/2 lg:h-full shrink-0 shadow-sm z-20">
+    <aside class="no-print w-full lg:w-[540px] xl:w-[620px] bg-white border-r border-slate-200 flex flex-col h-1/2 lg:h-full shrink-0 shadow-sm z-20">
       
       <!-- Navigation Tabs -->
       <div class="flex border-b border-slate-200 bg-slate-50 px-2 pt-2 gap-1 text-xs font-semibold shrink-0 overflow-x-auto">
@@ -283,98 +283,111 @@
       </div>
 
       <!-- Tab Contents Container -->
-      <div class="flex-1 overflow-y-auto p-4 space-y-5">
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-4">
 
         <!-- COMBINED TAB: SMART TEXT PARSER + FORM FIELDS EDITOR -->
         <section id="tab-form" class="tab-pane space-y-4">
 
-          <!-- Quick Repository PDF & JSON Templates Card -->
-          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <h2 class="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
-                <i data-lucide="file-check-2" class="w-4 h-4 text-emerald-600"></i>
-                ฟอร์ม PDF + JSON ในระบบ (โหลดอัตโนมัติทุกเครื่อง)
-              </h2>
-              <span class="text-[10px] font-semibold bg-emerald-600 text-white px-2 py-0.5 rounded-full shrink-0">Auto PDF+JSON</span>
-            </div>
+          <!-- SIDE-BY-SIDE (LEFT / RIGHT) GRID: SYSTEM PDF+JSON TEMPLATES & SAVED JSON PRESETS -->
+          <div class="grid grid-cols-2 gap-2.5 items-stretch">
+            
+            <!-- LEFT CARD: Quick Repository PDF & JSON Templates -->
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 flex flex-col justify-between space-y-2 min-w-0">
+              <div class="space-y-2">
+                <div class="flex items-start justify-between gap-1.5">
+                  <h2 class="text-[11px] font-bold text-emerald-950 flex items-start gap-1 leading-tight">
+                    <i data-lucide="file-check-2" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
+                    <span>ฟอร์ม PDF + JSON ในระบบ (โหลดอัตโนมัติทุกเครื่อง)</span>
+                  </h2>
+                  <span class="text-[9px] font-semibold bg-emerald-600 text-white px-1.5 py-0.5 rounded-full shrink-0">Auto</span>
+                </div>
 
-            <!-- Instant Clickable PDF+JSON Buttons Container (Rendered Dynamically) -->
-            <div id="sidebar-global-pdf-buttons" class="grid grid-cols-1 gap-1.5" role="group" aria-label="เลือกไฟล์ PDF และ JSON ในระบบ"></div>
-
-            <p class="text-[11px] text-emerald-800 leading-snug">
-              เปิดหน้าเว็บแล้วระบบจะโหลดไฟล์ <strong>PDF</strong> คู่กับพิกัดตำแหน่ง <strong>JSON</strong> จากโฟลเดอร์เว็บโดยอัตโนมัติ (<strong>210 × 297 mm</strong>)
-            </p>
-          </div>
-
-          <!-- Saved Positions Manager Placed Directly Below -->
-          <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2.5 shadow-2xs">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-600"></i> ตำแหน่งที่บันทึกไว้ (JSON Presets)
-              </span>
-              <div class="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onclick="exportSavedPositionsJson()"
-                  class="px-2 py-0.5 rounded bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 text-[10px] font-semibold flex items-center gap-1 cursor-pointer transition"
-                  title="ส่งออกตำแหน่งที่บันทึกไว้ทั้งหมดเป็นไฟล์ JSON"
-                >
-                  <i data-lucide="download" class="w-3 h-3"></i> Export
-                </button>
-                <button
-                  type="button"
-                  onclick="document.getElementById('import-positions-file-input').click()"
-                  class="px-2 py-0.5 rounded bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white border border-sky-200 text-[10px] font-semibold flex items-center gap-1 cursor-pointer transition"
-                  title="นำเข้าไฟล์ตำแหน่ง JSON กลับเข้ามา"
-                >
-                  <i data-lucide="upload" class="w-3 h-3"></i> Import
-                </button>
-                <input
-                  type="file"
-                  id="import-positions-file-input"
-                  accept="application/json,.json"
-                  onchange="handleImportPositionsFile(event)"
-                  class="hidden"
-                />
-                <span id="saved-positions-count" class="text-[10px] font-semibold text-slate-500">0 ชุด</span>
+                <!-- Instant Clickable PDF+JSON Buttons Container (Rendered Dynamically) -->
+                <div id="sidebar-global-pdf-buttons" class="grid grid-cols-1 gap-1.5" role="group" aria-label="เลือกไฟล์ PDF และ JSON ในระบบ"></div>
               </div>
+
+              <p class="text-[10px] text-emerald-800 leading-snug pt-1 border-t border-emerald-200/70">
+                โหลดไฟล์ <strong>PDF + JSON</strong> อัตโนมัติ (<strong>210×297mm</strong>)
+              </p>
             </div>
 
-            <div class="flex gap-1.5">
-              <input
-                type="text"
-                id="position-preset-name"
-                placeholder="ตั้งชื่อตำแหน่ง เช่น ฟอร์ม HP หน้า 1"
-                onkeydown="if(event.key==='Enter'){ event.preventDefault(); addNamedPositionPreset(); }"
-                class="flex-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:bg-white outline-none"
-              />
-              <button
-                type="button"
-                onclick="addNamedPositionPreset()"
-                class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold flex items-center gap-1 whitespace-nowrap cursor-pointer transition"
-              >
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> บันทึกเพิ่ม
-              </button>
-            </div>
+            <!-- RIGHT CARD: Saved Positions Manager (JSON Presets) -->
+            <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex flex-col justify-between space-y-2 shadow-2xs min-w-0">
+              <div class="space-y-2">
+                <div class="flex items-start justify-between gap-1">
+                  <span class="text-[11px] font-bold text-slate-800 flex items-start gap-1 leading-tight">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-600 shrink-0 mt-0.5"></i>
+                    <span>ตำแหน่งที่บันทึกไว้ (JSON Presets)</span>
+                  </span>
+                  <span id="saved-positions-count" class="text-[9px] font-semibold text-slate-500 shrink-0">0 ชุด</span>
+                </div>
 
-            <div id="saved-positions-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5">
-              <div class="text-[11px] text-slate-400 text-center py-2.5 border border-dashed border-slate-200 rounded-lg">
-                กำลังโหลดชุดตำแหน่ง JSON จากระบบ...
+                <!-- Export / Import Buttons -->
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onclick="exportSavedPositionsJson()"
+                    class="flex-1 px-1.5 py-1 rounded bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 text-[10px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition"
+                    title="ส่งออกตำแหน่งที่บันทึกไว้ทั้งหมดเป็นไฟล์ JSON"
+                  >
+                    <i data-lucide="download" class="w-3 h-3"></i> Export
+                  </button>
+                  <button
+                    type="button"
+                    onclick="document.getElementById('import-positions-file-input').click()"
+                    class="flex-1 px-1.5 py-1 rounded bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white border border-sky-200 text-[10px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition"
+                    title="นำเข้าไฟล์ตำแหน่ง JSON กลับเข้ามา"
+                  >
+                    <i data-lucide="upload" class="w-3 h-3"></i> Import
+                  </button>
+                  <input
+                    type="file"
+                    id="import-positions-file-input"
+                    accept="application/json,.json"
+                    onchange="handleImportPositionsFile(event)"
+                    class="hidden"
+                  />
+                </div>
+
+                <!-- Save New Preset Input -->
+                <div class="flex gap-1">
+                  <input
+                    type="text"
+                    id="position-preset-name"
+                    placeholder="ตั้งชื่อตำแหน่ง..."
+                    onkeydown="if(event.key==='Enter'){ event.preventDefault(); addNamedPositionPreset(); }"
+                    class="flex-1 min-w-0 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-[11px] focus:ring-2 focus:ring-sky-500 focus:bg-white outline-none"
+                  />
+                  <button
+                    type="button"
+                    onclick="addNamedPositionPreset()"
+                    class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-semibold flex items-center gap-0.5 whitespace-nowrap cursor-pointer transition shrink-0"
+                    title="บันทึกตำแหน่งปัจจุบัน"
+                  >
+                    <i data-lucide="plus" class="w-3 h-3"></i> บันทึก
+                  </button>
+                </div>
+
+                <!-- Saved Presets List -->
+                <div id="saved-positions-list" class="space-y-1 max-h-36 overflow-y-auto pr-0.5">
+                  <div class="text-[10px] text-slate-400 text-center py-2.5 border border-dashed border-slate-200 rounded-lg">
+                    ยังไม่มีตำแหน่งที่บันทึกไว้
+                  </div>
+                </div>
               </div>
-            </div>
 
-            <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between gap-2 text-[10px] text-slate-500">
-              <span>ไฟล์สำรองตำแหน่งปัจจุบัน (.json):</span>
-              <div class="flex items-center gap-1.5">
+              <div class="pt-1 border-t border-slate-100 flex items-center justify-between gap-1 text-[10px] text-slate-500">
+                <span class="truncate">สำรองชุดปัจจุบัน:</span>
                 <button
                   type="button"
                   onclick="exportCurrentCoordsOnlyJson()"
-                  class="text-slate-700 hover:text-sky-700 font-semibold underline cursor-pointer"
+                  class="text-slate-700 hover:text-sky-700 font-semibold underline cursor-pointer shrink-0"
                 >
-                  Export เฉพาะชุดปัจจุบัน
+                  Export JSON
                 </button>
               </div>
             </div>
+
           </div>
 
           <!-- Smart Text Parser Box -->
@@ -980,7 +993,7 @@ startxref
       return btoa(pdfContent);
     }
 
-    // Primary hosted templates matching your GitHub repository files exactly
+    // Primary hosted templates matching your GitHub repository files
     const REPO_TEMPLATES = [
       {
         id: 'repo_hpi',
@@ -1014,12 +1027,10 @@ startxref
       }
     ];
 
-    // Resolve URL relative to current folder (works on https://ipoolnatt.github.io/pdf/ and subpaths)
     function resolveRepoAssetUrl(fileName) {
       if (!fileName) return '';
       const encodedName = encodeURIComponent(fileName);
       try {
-        // Ensure directory base URL has trailing slash if hosted under /pdf or /pdf/
         let baseHref = window.location.href.split('#')[0].split('?')[0];
         if (!baseHref.endsWith('/') && !/\.[a-zA-Z0-9]+$/.test(baseHref)) {
           baseHref += '/';
@@ -1241,7 +1252,7 @@ Solution :
       primaryEmail: { label: 'Primary Email', x: 132, y: 214, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
       customerSignName: { label: 'Customer Sign', x: 35, y: 274, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
       customerSignDate: { label: 'Customer Date', x: 42, y: 282, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
-      engineerSignName: { label: 'Engineer Sign', x: 135, y: 274, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 0, alignY: 'top' },
+      engineerSignName: { label: 'Engineer Sign', x: 135, y: 274, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
       engineerSignDate: { label: 'Engineer Date', x: 142, y: 282, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' }
     };
 
@@ -1297,164 +1308,208 @@ Solution :
     let activeGlobalPdfId = '';
     let currentPrintScaleMode = '1.00';
 
+    // Helper to identify and remove auto-generated presets (hpi (auto), gsb (auto), ags (auto))
+    function isAutoSystemPreset(item) {
+      if (!item || typeof item !== 'object') return false;
+      const nameLower = String(item.name || '').trim().toLowerCase();
+      const idLower = String(item.id || '').trim().toLowerCase();
+      return (
+        nameLower === 'hpi (auto)' ||
+        nameLower === 'gsb (auto)' ||
+        nameLower === 'ags (auto)' ||
+        idLower.startsWith('repo_pos_')
+      );
+    }
+
     // =========================================================================
-    // APPLY PARSED JSON PAYLOAD (USED BOTH FOR AUTO-LOAD & MANUAL IMPORT)
+    // APPLY PARSED JSON PAYLOAD
+    // - When fromAutoRepo = true: applies coordinates/customFields to active form
+    //   WITHOUT adding "hpi (auto)", "gsb (auto)", "ags (auto)" into savedPositionsList
+    // - When fromAutoRepo = false (manual user JSON import): adds presets to list
     // =========================================================================
-    function applyJsonConfigurationPayload(parsed, fallbackLabel = 'JSON Template', silent = false) {
+    function applyJsonConfigurationPayload(parsed, fallbackLabel = 'JSON Template', silent = false, options = {}) {
       if (!parsed || typeof parsed !== 'object') return false;
+      const { fromAutoRepo = false } = options;
 
       let importedCount = 0;
       let importedCustomFields = null;
 
-      if (Array.isArray(parsed.positions)) {
-        parsed.positions.forEach((rawItem, idx) => {
-          if (!rawItem || typeof rawItem !== 'object' || !rawItem.coords) return;
-          const presetName = (rawItem.name || `${fallbackLabel} #${idx + 1}`).toString().trim();
-          const normCoords = normalizeCoordsObject(rawItem.coords);
-          const itemCustomFields = normalizeCustomFieldsFromCoords(
-            rawItem.coords,
-            Array.isArray(rawItem.customFields) ? rawItem.customFields : undefined
-          );
-
-          const existingIdx = savedPositionsList.findIndex(
-            existing => existing.name.toLowerCase() === presetName.toLowerCase()
-          );
-
-          if (existingIdx >= 0) {
-            savedPositionsList[existingIdx] = {
-              ...savedPositionsList[existingIdx],
-              name: presetName,
-              coords: normCoords,
-              customFields: itemCustomFields,
-              updatedAt: rawItem.updatedAt || Date.now()
-            };
-          } else {
-            savedPositionsList.unshift({
-              id: rawItem.id || `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-              name: presetName,
-              coords: normCoords,
-              customFields: itemCustomFields,
-              updatedAt: rawItem.updatedAt || Date.now()
-            });
-          }
-          importedCount++;
-        });
-
-        if (Array.isArray(parsed.currentCustomFields)) {
-          importedCustomFields = normalizeCustomFieldsFromCoords(parsed.currentCoords, parsed.currentCustomFields);
-        } else if (Array.isArray(parsed.customFields)) {
-          importedCustomFields = normalizeCustomFieldsFromCoords(parsed.currentCoords, parsed.customFields);
-        }
-
+      if (fromAutoRepo) {
+        let rawCoords = null;
         if (parsed.currentCoords && typeof parsed.currentCoords === 'object') {
-          customCoords = normalizeCoordsObject(parsed.currentCoords);
-          if (!importedCustomFields) {
-            importedCustomFields = normalizeCustomFieldsFromCoords(parsed.currentCoords, undefined);
-          }
-        } else if (savedPositionsList.length > 0) {
-          const targetPreset = (parsed.activePositionId && savedPositionsList.find(p => p.id === parsed.activePositionId))
-            || savedPositionsList[0];
-          customCoords = JSON.parse(JSON.stringify(targetPreset.coords));
-          activePositionId = targetPreset.id;
-          if (!importedCustomFields && Array.isArray(targetPreset.customFields)) {
-            importedCustomFields = JSON.parse(JSON.stringify(targetPreset.customFields));
-          }
-        }
-      } else if (Array.isArray(parsed)) {
-        parsed.forEach((rawItem, idx) => {
-          if (!rawItem || typeof rawItem !== 'object' || !rawItem.coords) return;
-          const presetName = (rawItem.name || `${fallbackLabel} #${idx + 1}`).toString().trim();
-          const normCoords = normalizeCoordsObject(rawItem.coords);
-          const itemCustomFields = normalizeCustomFieldsFromCoords(
-            rawItem.coords,
-            Array.isArray(rawItem.customFields) ? rawItem.customFields : undefined
+          rawCoords = parsed.currentCoords;
+          importedCustomFields = normalizeCustomFieldsFromCoords(
+            rawCoords,
+            Array.isArray(parsed.currentCustomFields) ? parsed.currentCustomFields : parsed.customFields
           );
-          const existingIdx = savedPositionsList.findIndex(
-            existing => existing.name.toLowerCase() === presetName.toLowerCase()
-          );
-          if (existingIdx >= 0) {
-            savedPositionsList[existingIdx] = {
-              ...savedPositionsList[existingIdx],
-              name: presetName,
-              coords: normCoords,
-              customFields: itemCustomFields,
-              updatedAt: Date.now()
-            };
-          } else {
-            savedPositionsList.unshift({
-              id: `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-              name: presetName,
-              coords: normCoords,
-              customFields: itemCustomFields,
-              updatedAt: Date.now()
-            });
-          }
-          importedCount++;
-        });
-        if (savedPositionsList.length > 0) {
-          customCoords = JSON.parse(JSON.stringify(savedPositionsList[0].coords));
-          activePositionId = savedPositionsList[0].id;
-          if (Array.isArray(savedPositionsList[0].customFields)) {
-            importedCustomFields = JSON.parse(JSON.stringify(savedPositionsList[0].customFields));
-          }
-        }
-      } else if (parsed.coords && typeof parsed.coords === 'object') {
-        const presetName = (parsed.name || fallbackLabel).trim();
-        const normCoords = normalizeCoordsObject(parsed.coords);
-        const itemCustomFields = normalizeCustomFieldsFromCoords(
-          parsed.coords,
-          Array.isArray(parsed.customFields) ? parsed.customFields : undefined
-        );
-        const existingIdx = savedPositionsList.findIndex(
-          existing => existing.name.toLowerCase() === presetName.toLowerCase()
-        );
-        const newId = existingIdx >= 0 ? savedPositionsList[existingIdx].id : `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        const entryObj = {
-          id: newId,
-          name: presetName,
-          coords: normCoords,
-          customFields: itemCustomFields,
-          updatedAt: Date.now()
-        };
-        if (existingIdx >= 0) {
-          savedPositionsList[existingIdx] = entryObj;
+        } else if (parsed.coords && typeof parsed.coords === 'object') {
+          rawCoords = parsed.coords;
+          importedCustomFields = normalizeCustomFieldsFromCoords(rawCoords, parsed.customFields);
+        } else if (Array.isArray(parsed.positions) && parsed.positions.length > 0 && parsed.positions[0].coords) {
+          const target = (parsed.activePositionId && parsed.positions.find(p => p.id === parsed.activePositionId))
+            || parsed.positions[0];
+          rawCoords = target.coords;
+          importedCustomFields = normalizeCustomFieldsFromCoords(rawCoords, target.customFields);
         } else {
-          savedPositionsList.unshift(entryObj);
+          rawCoords = parsed;
+          importedCustomFields = normalizeCustomFieldsFromCoords(rawCoords, undefined);
         }
-        activePositionId = newId;
-        customCoords = JSON.parse(JSON.stringify(normCoords));
-        importedCustomFields = itemCustomFields;
+
+        if (!rawCoords || typeof rawCoords !== 'object') return false;
+        customCoords = normalizeCoordsObject(rawCoords);
         importedCount = 1;
       } else {
-        const normCoords = normalizeCoordsObject(parsed);
-        const itemCustomFields = normalizeCustomFieldsFromCoords(parsed, undefined);
-        const presetName = fallbackLabel.trim();
-        const existingIdx = savedPositionsList.findIndex(
-          existing => existing.name.toLowerCase() === presetName.toLowerCase()
-        );
-        const newId = existingIdx >= 0 ? savedPositionsList[existingIdx].id : `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        const entryObj = {
-          id: newId,
-          name: presetName,
-          coords: normCoords,
-          customFields: itemCustomFields,
-          updatedAt: Date.now()
-        };
-        if (existingIdx >= 0) {
-          savedPositionsList[existingIdx] = entryObj;
+        if (Array.isArray(parsed.positions)) {
+          parsed.positions.forEach((rawItem, idx) => {
+            if (!rawItem || typeof rawItem !== 'object' || !rawItem.coords) return;
+            if (isAutoSystemPreset(rawItem)) return;
+            const presetName = (rawItem.name || `${fallbackLabel} #${idx + 1}`).toString().trim();
+            const normCoords = normalizeCoordsObject(rawItem.coords);
+            const itemCustomFields = normalizeCustomFieldsFromCoords(
+              rawItem.coords,
+              Array.isArray(rawItem.customFields) ? rawItem.customFields : undefined
+            );
+
+            const existingIdx = savedPositionsList.findIndex(
+              existing => existing.name.toLowerCase() === presetName.toLowerCase()
+            );
+
+            if (existingIdx >= 0) {
+              savedPositionsList[existingIdx] = {
+                ...savedPositionsList[existingIdx],
+                name: presetName,
+                coords: normCoords,
+                customFields: itemCustomFields,
+                updatedAt: rawItem.updatedAt || Date.now()
+              };
+            } else {
+              savedPositionsList.unshift({
+                id: rawItem.id || `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                name: presetName,
+                coords: normCoords,
+                customFields: itemCustomFields,
+                updatedAt: rawItem.updatedAt || Date.now()
+              });
+            }
+            importedCount++;
+          });
+
+          if (Array.isArray(parsed.currentCustomFields)) {
+            importedCustomFields = normalizeCustomFieldsFromCoords(parsed.currentCoords, parsed.currentCustomFields);
+          } else if (Array.isArray(parsed.customFields)) {
+            importedCustomFields = normalizeCustomFieldsFromCoords(parsed.currentCoords, parsed.customFields);
+          }
+
+          if (parsed.currentCoords && typeof parsed.currentCoords === 'object') {
+            customCoords = normalizeCoordsObject(parsed.currentCoords);
+            if (!importedCustomFields) {
+              importedCustomFields = normalizeCustomFieldsFromCoords(parsed.currentCoords, undefined);
+            }
+          } else if (savedPositionsList.length > 0) {
+            const targetPreset = (parsed.activePositionId && savedPositionsList.find(p => p.id === parsed.activePositionId))
+              || savedPositionsList[0];
+            customCoords = JSON.parse(JSON.stringify(targetPreset.coords));
+            activePositionId = targetPreset.id;
+            if (!importedCustomFields && Array.isArray(targetPreset.customFields)) {
+              importedCustomFields = JSON.parse(JSON.stringify(targetPreset.customFields));
+            }
+          }
+        } else if (Array.isArray(parsed)) {
+          parsed.forEach((rawItem, idx) => {
+            if (!rawItem || typeof rawItem !== 'object' || !rawItem.coords) return;
+            if (isAutoSystemPreset(rawItem)) return;
+            const presetName = (rawItem.name || `${fallbackLabel} #${idx + 1}`).toString().trim();
+            const normCoords = normalizeCoordsObject(rawItem.coords);
+            const itemCustomFields = normalizeCustomFieldsFromCoords(
+              rawItem.coords,
+              Array.isArray(rawItem.customFields) ? rawItem.customFields : undefined
+            );
+            const existingIdx = savedPositionsList.findIndex(
+              existing => existing.name.toLowerCase() === presetName.toLowerCase()
+            );
+            if (existingIdx >= 0) {
+              savedPositionsList[existingIdx] = {
+                ...savedPositionsList[existingIdx],
+                name: presetName,
+                coords: normCoords,
+                customFields: itemCustomFields,
+                updatedAt: Date.now()
+              };
+            } else {
+              savedPositionsList.unshift({
+                id: `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                name: presetName,
+                coords: normCoords,
+                customFields: itemCustomFields,
+                updatedAt: Date.now()
+              });
+            }
+            importedCount++;
+          });
+          if (savedPositionsList.length > 0) {
+            customCoords = JSON.parse(JSON.stringify(savedPositionsList[0].coords));
+            activePositionId = savedPositionsList[0].id;
+            if (Array.isArray(savedPositionsList[0].customFields)) {
+              importedCustomFields = JSON.parse(JSON.stringify(savedPositionsList[0].customFields));
+            }
+          }
+        } else if (parsed.coords && typeof parsed.coords === 'object') {
+          const presetName = (parsed.name || fallbackLabel).trim();
+          const normCoords = normalizeCoordsObject(parsed.coords);
+          const itemCustomFields = normalizeCustomFieldsFromCoords(
+            parsed.coords,
+            Array.isArray(parsed.customFields) ? parsed.customFields : undefined
+          );
+          const existingIdx = savedPositionsList.findIndex(
+            existing => existing.name.toLowerCase() === presetName.toLowerCase()
+          );
+          const newId = existingIdx >= 0 ? savedPositionsList[existingIdx].id : `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          const entryObj = {
+            id: newId,
+            name: presetName,
+            coords: normCoords,
+            customFields: itemCustomFields,
+            updatedAt: Date.now()
+          };
+          if (existingIdx >= 0) {
+            savedPositionsList[existingIdx] = entryObj;
+          } else {
+            savedPositionsList.unshift(entryObj);
+          }
+          activePositionId = newId;
+          customCoords = JSON.parse(JSON.stringify(normCoords));
+          importedCustomFields = itemCustomFields;
+          importedCount = 1;
         } else {
-          savedPositionsList.unshift(entryObj);
+          const normCoords = normalizeCoordsObject(parsed);
+          const itemCustomFields = normalizeCustomFieldsFromCoords(parsed, undefined);
+          const presetName = fallbackLabel.trim();
+          const existingIdx = savedPositionsList.findIndex(
+            existing => existing.name.toLowerCase() === presetName.toLowerCase()
+          );
+          const newId = existingIdx >= 0 ? savedPositionsList[existingIdx].id : `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          const entryObj = {
+            id: newId,
+            name: presetName,
+            coords: normCoords,
+            customFields: itemCustomFields,
+            updatedAt: Date.now()
+          };
+          if (existingIdx >= 0) {
+            savedPositionsList[existingIdx] = entryObj;
+          } else {
+            savedPositionsList.unshift(entryObj);
+          }
+          activePositionId = newId;
+          customCoords = JSON.parse(JSON.stringify(normCoords));
+          importedCustomFields = itemCustomFields;
+          importedCount = 1;
         }
-        activePositionId = newId;
-        customCoords = JSON.parse(JSON.stringify(normCoords));
-        importedCustomFields = itemCustomFields;
-        importedCount = 1;
       }
 
       if (importedCount === 0) return false;
 
       if (Array.isArray(importedCustomFields)) {
-        // Keep user's typed values if field ID already exists, otherwise use JSON value
         const prevValuesById = new Map((formData.customFields || []).map(f => [f.id, f.value]));
         formData.customFields = importedCustomFields.map(f => ({
           ...f,
@@ -1481,85 +1536,6 @@ Solution :
         showToast(`โหลดไฟล์พิกัด JSON "${fallbackLabel}" (${importedCount} ชุด) เรียบร้อยแล้ว`, 'success');
       }
       return true;
-    }
-
-    // Pre-fetch all repository JSON files in background on startup so all presets are ready immediately
-    async function preloadAllRepoJsonPresets() {
-      for (const tpl of REPO_TEMPLATES) {
-        if (!tpl.jsonFile) continue;
-        try {
-          const jsonObj = await fetchRepoJsonObject(tpl.jsonFile);
-          if (jsonObj) {
-            const label = tpl.jsonFile.replace(/\.json$/i, '');
-            // Store into savedPositionsList without overwriting active selection yet
-            if (Array.isArray(jsonObj.positions)) {
-              jsonObj.positions.forEach((rawItem, idx) => {
-                if (!rawItem || !rawItem.coords) return;
-                const presetName = (rawItem.name || `${label} #${idx + 1}`).toString().trim();
-                const normCoords = normalizeCoordsObject(rawItem.coords);
-                const itemCustomFields = normalizeCustomFieldsFromCoords(
-                  rawItem.coords,
-                  Array.isArray(rawItem.customFields) ? rawItem.customFields : undefined
-                );
-                const existingIdx = savedPositionsList.findIndex(
-                  existing => existing.name.toLowerCase() === presetName.toLowerCase()
-                );
-                if (existingIdx >= 0) {
-                  savedPositionsList[existingIdx] = {
-                    ...savedPositionsList[existingIdx],
-                    name: presetName,
-                    coords: normCoords,
-                    customFields: itemCustomFields,
-                    updatedAt: rawItem.updatedAt || Date.now()
-                  };
-                } else {
-                  savedPositionsList.push({
-                    id: rawItem.id || `repo_pos_${tpl.id}_${idx}`,
-                    name: presetName,
-                    coords: normCoords,
-                    customFields: itemCustomFields,
-                    updatedAt: rawItem.updatedAt || Date.now()
-                  });
-                }
-              });
-            } else {
-              const rawCoords = (jsonObj.currentCoords && typeof jsonObj.currentCoords === 'object')
-                ? jsonObj.currentCoords
-                : ((jsonObj.coords && typeof jsonObj.coords === 'object') ? jsonObj.coords : jsonObj);
-              const normCoords = normalizeCoordsObject(rawCoords);
-              const itemCustomFields = normalizeCustomFieldsFromCoords(
-                rawCoords,
-                Array.isArray(jsonObj.currentCustomFields) ? jsonObj.currentCustomFields : jsonObj.customFields
-              );
-              const presetName = (jsonObj.name || `${label} (Auto)`).toString().trim();
-              const existingIdx = savedPositionsList.findIndex(
-                existing => existing.name.toLowerCase() === presetName.toLowerCase()
-              );
-              if (existingIdx >= 0) {
-                savedPositionsList[existingIdx] = {
-                  ...savedPositionsList[existingIdx],
-                  name: presetName,
-                  coords: normCoords,
-                  customFields: itemCustomFields,
-                  updatedAt: Date.now()
-                };
-              } else {
-                savedPositionsList.push({
-                  id: `repo_pos_${tpl.id}`,
-                  name: presetName,
-                  coords: normCoords,
-                  customFields: itemCustomFields,
-                  updatedAt: Date.now()
-                });
-              }
-            }
-          }
-        } catch (err) {
-          // Ignore individual fetch errors
-        }
-      }
-      persistSavedPositionsToStorage();
-      renderSavedPositionsUI();
     }
 
     // =========================================================================
@@ -1667,7 +1643,6 @@ Solution :
       const repoTemplate = REPO_TEMPLATES.find(item => item.id === pdfId);
       if (repoTemplate) {
         try {
-          // Fetch real PDF and matching JSON concurrently from the hosted repository
           const [fetchedPdfBytes, fetchedJsonObj] = await Promise.all([
             fetchRepoPdfBytes(repoTemplate.pdfFile),
             fetchRepoJsonObject(repoTemplate.jsonFile)
@@ -1705,7 +1680,8 @@ Solution :
           let jsonApplied = false;
           if (fetchedJsonObj) {
             const jsonLabel = repoTemplate.jsonFile.replace(/\.json$/i, '');
-            jsonApplied = applyJsonConfigurationPayload(fetchedJsonObj, jsonLabel, true);
+            // Apply coordinates/customFields directly without adding hpi/gsb/ags (auto) to JSON Presets list
+            jsonApplied = applyJsonConfigurationPayload(fetchedJsonObj, jsonLabel, true, { fromAutoRepo: true });
           }
 
           renderAll();
@@ -1776,19 +1752,19 @@ Solution :
               type="button"
               onclick="selectPdfById('${escapeHtml(item.id)}')"
               aria-pressed="${isSelected}"
-              class="w-full px-2.5 py-1.5 rounded-lg border text-left text-xs font-semibold flex items-center justify-between gap-2 transition cursor-pointer ${
+              class="w-full px-2 py-1.5 rounded-lg border text-left text-[11px] font-semibold flex items-center justify-between gap-1.5 transition cursor-pointer ${
                 isSelected
                   ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
                   : 'bg-white hover:bg-emerald-100/70 text-emerald-950 border-emerald-300'
               }"
             >
-              <span class="truncate flex items-center gap-1.5">
-                <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-white' : 'text-emerald-600'}"></i>
+              <span class="truncate flex items-center gap-1 min-w-0">
+                <i data-lucide="file-text" class="w-3 h-3 shrink-0 ${isSelected ? 'text-white' : 'text-emerald-600'}"></i>
                 <span class="truncate">${escapeHtml(item.name)}</span>
               </span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded shrink-0 ${
+              <span class="text-[9px] px-1.5 py-0.5 rounded shrink-0 ${
                 isSelected ? 'bg-white/20 text-white font-bold' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-              }">${isSelected ? 'ใช้งานอยู่' : 'เลือก'}</span>
+              }">${isSelected ? 'ใช้อยู่' : 'เลือก'}</span>
             </button>
           `;
         }).join('');
@@ -1801,16 +1777,16 @@ Solution :
                   type="button"
                   onclick="selectPdfById('${escapeHtml(item.id)}')"
                   aria-pressed="${isSelected}"
-                  class="w-full px-2.5 py-1.5 rounded-lg border text-left text-xs font-semibold flex items-center justify-between gap-2 transition cursor-pointer ${
+                  class="w-full px-2 py-1.5 rounded-lg border text-left text-[11px] font-semibold flex items-center justify-between gap-1.5 transition cursor-pointer ${
                     isSelected
                       ? 'bg-sky-600 text-white border-sky-700 shadow-xs'
                       : 'bg-white hover:bg-sky-50 text-slate-800 border-slate-300'
                   }"
                 >
                   <span class="truncate">${escapeHtml(item.name)}</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded shrink-0 ${
+                  <span class="text-[9px] px-1.5 py-0.5 rounded shrink-0 ${
                     isSelected ? 'bg-white/20 text-white font-bold' : 'bg-slate-100 text-slate-600'
-                  }">${isSelected ? 'ใช้งานอยู่' : 'เลือก'}</span>
+                  }">${isSelected ? 'ใช้อยู่' : 'เลือก'}</span>
                 </button>
               `;
             }).join('')
@@ -2228,18 +2204,32 @@ Solution :
       try {
         const raw = localStorage.getItem(SAVED_POSITIONS_STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
-        savedPositionsList = Array.isArray(parsed) ? parsed : [];
+        // Strip out hpi (auto), gsb (auto), ags (auto) if previously stored
+        const filtered = Array.isArray(parsed)
+          ? parsed.filter(item => !isAutoSystemPreset(item))
+          : [];
+        savedPositionsList = filtered;
+        if (Array.isArray(parsed) && filtered.length !== parsed.length) {
+          localStorage.setItem(SAVED_POSITIONS_STORAGE_KEY, JSON.stringify(filtered));
+        }
       } catch (e) {
         savedPositionsList = [];
       }
-      activePositionId = localStorage.getItem(ACTIVE_POSITION_ID_KEY) || '';
+      const storedActiveId = localStorage.getItem(ACTIVE_POSITION_ID_KEY) || '';
+      activePositionId = savedPositionsList.some(item => item.id === storedActiveId) ? storedActiveId : '';
+      if (!activePositionId) {
+        localStorage.removeItem(ACTIVE_POSITION_ID_KEY);
+      }
     }
 
     function persistSavedPositionsToStorage() {
-      localStorage.setItem(SAVED_POSITIONS_STORAGE_KEY, JSON.stringify(savedPositionsList));
-      if (activePositionId) {
+      const cleanedList = (savedPositionsList || []).filter(item => !isAutoSystemPreset(item));
+      savedPositionsList = cleanedList;
+      localStorage.setItem(SAVED_POSITIONS_STORAGE_KEY, JSON.stringify(cleanedList));
+      if (activePositionId && cleanedList.some(item => item.id === activePositionId)) {
         localStorage.setItem(ACTIVE_POSITION_ID_KEY, activePositionId);
       } else {
+        activePositionId = '';
         localStorage.removeItem(ACTIVE_POSITION_ID_KEY);
       }
     }
@@ -2254,8 +2244,8 @@ Solution :
 
       if (!savedPositionsList.length) {
         listEl.innerHTML = `
-          <div class="text-[11px] text-slate-400 text-center py-2.5 border border-dashed border-slate-200 rounded-lg">
-            ยังไม่มีตำแหน่งที่บันทึกไว้ — พิมพ์ชื่อแล้วกด "บันทึกเพิ่ม" หรือกด Import ไฟล์ JSON
+          <div class="text-[10px] text-slate-400 text-center py-2.5 border border-dashed border-slate-200 rounded-lg">
+            ยังไม่มีตำแหน่งที่บันทึกไว้ — พิมพ์ชื่อแล้วกด "บันทึก" หรือกด Import
           </div>
         `;
         return;
@@ -2268,26 +2258,28 @@ Solution :
           ? new Date(item.updatedAt).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })
           : '';
         return `
-          <div onclick="applySavedPosition('${escapeHtml(item.id)}')" title="กดเพื่อใช้งานตำแหน่งนี้ทันที" class="flex items-center justify-between gap-2 p-2 rounded-lg border transition cursor-pointer ${isActive ? 'bg-sky-50 border-sky-400 ring-1 ring-sky-300' : 'bg-slate-50 hover:bg-sky-50/60 border-slate-200 hover:border-sky-300'}">
+          <div onclick="applySavedPosition('${escapeHtml(item.id)}')" title="กดเพื่อใช้งานตำแหน่งนี้ทันที" class="flex items-center justify-between gap-1.5 p-1.5 rounded-lg border transition cursor-pointer ${isActive ? 'bg-sky-50 border-sky-400 ring-1 ring-sky-300' : 'bg-slate-50 hover:bg-sky-50/60 border-slate-200 hover:border-sky-300'}">
             <div class="min-w-0 flex-1">
-              <div class="text-xs font-bold text-slate-800 truncate flex items-center gap-1.5">
-                <span>${escapeHtml(item.name)}</span>
-                ${isActive ? '<span class="text-[9px] bg-sky-600 text-white px-1.5 py-0.2 rounded-full font-semibold">กำลังใช้</span>' : '<span class="text-[9px] text-sky-700 bg-sky-100/80 px-1.5 py-0.2 rounded-full font-medium">กดเพื่อใช้</span>'}
+              <div class="text-[11px] font-bold text-slate-800 truncate flex items-center gap-1">
+                <span class="truncate">${escapeHtml(item.name)}</span>
+                ${isActive ? '<span class="text-[8px] bg-sky-600 text-white px-1 py-0.2 rounded-full font-semibold shrink-0">ใช้อยู่</span>' : ''}
               </div>
-              <div class="text-[10px] text-slate-500">${fieldCount} ตำแหน่ง${updatedLabel ? ` • ${updatedLabel}` : ''}</div>
+              <div class="text-[9px] text-slate-500 truncate">${fieldCount} จุด${updatedLabel ? ` • ${updatedLabel}` : ''}</div>
             </div>
             <div onclick="event.stopPropagation()" class="flex items-center gap-1 shrink-0">
               <button
                 type="button"
                 onclick="updateSavedPosition('${escapeHtml(item.id)}')"
-                class="px-2 py-1 rounded bg-white hover:bg-amber-600 hover:text-white text-amber-700 border border-amber-200 text-[11px] font-semibold cursor-pointer transition"
+                class="px-1.5 py-0.5 rounded bg-white hover:bg-amber-600 hover:text-white text-amber-700 border border-amber-200 text-[9px] font-semibold cursor-pointer transition"
+                title="อัปเดตพิกัดทับชุดนี้"
               >
                 อัปเดต
               </button>
               <button
                 type="button"
                 onclick="deleteSavedPosition('${escapeHtml(item.id)}')"
-                class="px-2 py-1 rounded bg-white hover:bg-rose-600 hover:text-white text-rose-600 border border-rose-200 text-[11px] font-semibold cursor-pointer transition"
+                class="px-1.5 py-0.5 rounded bg-white hover:bg-rose-600 hover:text-white text-rose-600 border border-rose-200 text-[9px] font-semibold cursor-pointer transition"
+                title="ลบชุดตำแหน่งนี้"
               >
                 ลบ
               </button>
@@ -2861,7 +2853,7 @@ Solution :
 
         const parsed = JSON.parse(text);
         const fallbackLabel = file.name.replace(/\.json$/i, '') || 'ตำแหน่งที่นำเข้า';
-        const ok = applyJsonConfigurationPayload(parsed, fallbackLabel, false);
+        const ok = applyJsonConfigurationPayload(parsed, fallbackLabel, false, { fromAutoRepo: false });
         if (!ok) {
           throw new Error('No valid position presets found in JSON');
         }
@@ -3370,7 +3362,6 @@ Solution :
       let inParts = false;
       const partsFound = [];
 
-      // Intentionally do not auto-populate formData.solution so the Solution box stays blank for manual entry
       for (const line of lines) {
         if (/^==\s*Part Recommend\s*==/i.test(line)) {
           inSolution = false;
@@ -3733,7 +3724,6 @@ Solution :
 
         await refreshSavedPdfUI();
 
-        // Support optional URL query ?form=gsb | ?form=ags | ?form=hpi
         const urlParams = new URLSearchParams(window.location.search);
         const queryForm = (urlParams.get('form') || '').trim().toLowerCase();
         const queryMatchedTemplate = queryForm
@@ -3746,7 +3736,6 @@ Solution :
           REPO_TEMPLATES[0]?.id ||
           '';
 
-        // Automatically fetch and load the active PDF + its matching JSON on page load
         if (initialSelectionId) {
           const isRepoTpl = REPO_TEMPLATES.some(g => g.id === initialSelectionId);
           if (isRepoTpl) {
@@ -3758,9 +3747,6 @@ Solution :
             }
           }
         }
-
-        // Also preload the remaining JSON preset files (HPI.json, GSB.json, AGS.json) into the saved presets list
-        await preloadAllRepoJsonPresets();
       } catch (err) {
         console.error('Initialization error:', err);
       }
