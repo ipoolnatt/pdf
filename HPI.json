@@ -55,8 +55,8 @@
     },
     "customerAddress": {
       "label": "Address",
-      "x": 9.4,
-      "y": 52.9,
+      "x": 9.0,
+      "y": 52.0,
       "size": 9,
       "widthMm": 84.1,
       "heightMm": 9.2,
