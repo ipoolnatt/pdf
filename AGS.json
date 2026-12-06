@@ -72,16 +72,6 @@
       "alignX": "center",
       "alignY": "center"
     },
-    "workOrderId": {
-      "label": "Work Order ID",
-      "x": 150,
-      "y": 2.9,
-      "size": 9,
-      "widthMm": 48,
-      "heightMm": 5.5,
-      "alignX": "center",
-      "alignY": "center"
-    },
     "customerId": {
       "label": "Customer ID",
       "x": 175.4,
@@ -142,32 +132,12 @@
       "alignX": "center",
       "alignY": "center"
     },
-    "arrivalDT": {
-      "label": "Arrival D/T",
-      "x": 164.6,
-      "y": 9.9,
-      "size": 9,
-      "widthMm": 22.8,
-      "heightMm": 5,
-      "alignX": "center",
-      "alignY": "center"
-    },
     "startDT": {
       "label": "Start D/T",
       "x": 61.4,
       "y": 96.1,
       "size": 9,
       "widthMm": 23.8,
-      "heightMm": 5,
-      "alignX": "center",
-      "alignY": "center"
-    },
-    "fixedDT": {
-      "label": "Fixed D/T",
-      "x": 164.2,
-      "y": 16.9,
-      "size": 9,
-      "widthMm": 22.5,
       "heightMm": 5,
       "alignX": "center",
       "alignY": "center"
@@ -189,16 +159,6 @@
       "size": 9,
       "widthMm": 176.7,
       "heightMm": 0,
-      "alignX": "center",
-      "alignY": "center"
-    },
-    "primaryEmail": {
-      "label": "Primary Email",
-      "x": 115.9,
-      "y": 3.4,
-      "size": 9,
-      "widthMm": 29.6,
-      "heightMm": 5.2,
       "alignX": "center",
       "alignY": "center"
     },

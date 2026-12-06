@@ -2,17 +2,7 @@
   "app": "HP_CSO_CURRENT_COORDS",
   "version": 2,
   "coords": {
-    "customerName": {
-      "label": "Customer Name",
-      "x": 59.7,
-      "y": 2.6,
-      "size": 9,
-      "widthMm": 51.6,
-      "heightMm": 5.5,
-      "alignX": "center",
-      "alignY": "center"
-    },
-    "contactPerson": {
+      "contactPerson": {
       "label": "Contact Person",
       "x": 139.4,
       "y": 52.7,
@@ -32,27 +22,7 @@
       "alignX": "center",
       "alignY": "center"
     },
-    "ext": {
-      "label": "Ext",
-      "x": 47.2,
-      "y": 3,
-      "size": 9,
-      "widthMm": 9.9,
-      "heightMm": 5,
-      "alignX": "center",
-      "alignY": "center"
-    },
-    "fax": {
-      "label": "Fax",
-      "x": 19,
-      "y": 3.2,
-      "size": 9,
-      "widthMm": 26.1,
-      "heightMm": 5,
-      "alignX": "center",
-      "alignY": "center"
-    },
-    "customerAddress": {
+      "customerAddress": {
       "label": "Address",
       "x": 41.9,
       "y": 60.9,
@@ -72,16 +42,6 @@
       "alignX": "center",
       "alignY": "center"
     },
-    "workOrderId": {
-      "label": "Work Order ID",
-      "x": 150,
-      "y": 2.9,
-      "size": 9,
-      "widthMm": 48,
-      "heightMm": 5.5,
-      "alignX": "center",
-      "alignY": "center"
-    },
     "customerId": {
       "label": "Customer ID",
       "x": 41.8,
@@ -92,27 +52,7 @@
       "alignX": "center",
       "alignY": "center"
     },
-    "receivedDate": {
-      "label": "Received Date",
-      "x": 76.7,
-      "y": 9.6,
-      "size": 9,
-      "widthMm": 23.3,
-      "heightMm": 5.2,
-      "alignX": "center",
-      "alignY": "center"
-    },
-    "receivedTime": {
-      "label": "Received Time",
-      "x": 60.4,
-      "y": 9.9,
-      "size": 9,
-      "widthMm": 14.2,
-      "heightMm": 5.2,
-      "alignX": "center",
-      "alignY": "center"
-    },
-    "productModel": {
+      "productModel": {
       "label": "Product Model",
       "x": 18.2,
       "y": 155.2,
@@ -162,16 +102,6 @@
       "alignX": "center",
       "alignY": "center"
     },
-    "fixedDT": {
-      "label": "Fixed D/T",
-      "x": 164.2,
-      "y": 16.9,
-      "size": 9,
-      "widthMm": 22.5,
-      "heightMm": 5,
-      "alignX": "center",
-      "alignY": "center"
-    },
     "finishDT": {
       "label": "Finish D/T",
       "x": 112,
@@ -189,16 +119,6 @@
       "size": 9,
       "widthMm": 165.1,
       "heightMm": 0,
-      "alignX": "center",
-      "alignY": "center"
-    },
-    "primaryEmail": {
-      "label": "Primary Email",
-      "x": 115.9,
-      "y": 3.4,
-      "size": 9,
-      "widthMm": 29.6,
-      "heightMm": 5.2,
       "alignX": "center",
       "alignY": "center"
     },
