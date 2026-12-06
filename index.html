@@ -400,6 +400,15 @@
                 </h2>
                 <p class="text-xs text-sky-700 mt-0.5">วางข้อความแจ้งซ่อมจากระบบหรือแชท แล้วกดปุ่มดึงข้อมูลลงใบงานด้านล่างอัตโนมัติ</p>
               </div>
+              <button
+                type="button"
+                onclick="clearSectionData('parser')"
+                class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer shrink-0"
+                title="ล้างข้อความใน Smart Text Parser"
+              >
+                <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+                <span>ล้างข้อมูล</span>
+              </button>
             </div>
 
             <textarea id="raw-text-input" rows="8" class="w-full rounded-lg border border-sky-300 bg-white p-2.5 text-xs font-mono text-slate-800 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none leading-relaxed" placeholder="วางข้อความสรุปงานที่นี่..."></textarea>
@@ -419,9 +428,20 @@
 
           <!-- Customer Info -->
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
-            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
-              <i data-lucide="building-2" class="w-3.5 h-3.5 text-sky-600"></i> 1. ข้อมูลลูกค้า (Customer Details)
-            </h3>
+            <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="building-2" class="w-3.5 h-3.5 text-sky-600"></i> 1. ข้อมูลลูกค้า (Customer Details)
+              </h3>
+              <button
+                type="button"
+                onclick="clearSectionData('customer')"
+                class="px-2 py-0.5 rounded-md bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer shrink-0"
+                title="ล้างข้อมูลในหมวด 1. ข้อมูลลูกค้า (Customer Details)"
+              >
+                <i data-lucide="eraser" class="w-3 h-3"></i>
+                <span>ล้างข้อมูล</span>
+              </button>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div class="sm:col-span-2">
                 <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Customer OR Company Name</label>
@@ -452,9 +472,20 @@
 
           <!-- Order & Product Info -->
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
-            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
-              <i data-lucide="hash" class="w-3.5 h-3.5 text-sky-600"></i> 2. ข้อมูลใบงานและอุปกรณ์ (Order & Device)
-            </h3>
+            <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="hash" class="w-3.5 h-3.5 text-sky-600"></i> 2. ข้อมูลใบงานและอุปกรณ์ (Order & Device)
+              </h3>
+              <button
+                type="button"
+                onclick="clearSectionData('order')"
+                class="px-2 py-0.5 rounded-md bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer shrink-0"
+                title="ล้างข้อมูลในหมวด 2. ข้อมูลใบงานและอุปกรณ์ (Order & Device)"
+              >
+                <i data-lucide="eraser" class="w-3 h-3"></i>
+                <span>ล้างข้อมูล</span>
+              </button>
+            </div>
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Case ID (ลำดับงานที่แจ้ง)</label>
@@ -489,9 +520,20 @@
 
           <!-- Problem, Timestamps & Solution -->
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
-            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
-              <i data-lucide="wrench" class="w-3.5 h-3.5 text-sky-600"></i> 3. อาการเสีย เวลาปฏิบัติงาน และวิธีแก้ไข
-            </h3>
+            <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="wrench" class="w-3.5 h-3.5 text-sky-600"></i> 3. อาการเสีย เวลาปฏิบัติงาน และวิธีแก้ไข
+              </h3>
+              <button
+                type="button"
+                onclick="clearSectionData('service')"
+                class="px-2 py-0.5 rounded-md bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer shrink-0"
+                title="ล้างข้อมูลในหมวด 3. อาการเสีย เวลาปฏิบัติงาน และวิธีแก้ไข"
+              >
+                <i data-lucide="eraser" class="w-3 h-3"></i>
+                <span>ล้างข้อมูล</span>
+              </button>
+            </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Problem Description (รายละเอียดของปัญหา)</label>
               <textarea rows="2" data-field="problemDesc" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
@@ -525,9 +567,20 @@
 
           <!-- Email & Signatures -->
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
-            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
-              <i data-lucide="pen-tool" class="w-3.5 h-3.5 text-sky-600"></i> 4. อีเมลและลายเซ็น (Email & Signatures)
-            </h3>
+            <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="pen-tool" class="w-3.5 h-3.5 text-sky-600"></i> 4. อีเมลและลายเซ็น (Email & Signatures)
+              </h3>
+              <button
+                type="button"
+                onclick="clearSectionData('signatures')"
+                class="px-2 py-0.5 rounded-md bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer shrink-0"
+                title="ล้างข้อมูลในหมวด 4. อีเมลและลายเซ็น (Email & Signatures)"
+              >
+                <i data-lucide="eraser" class="w-3 h-3"></i>
+                <span>ล้างข้อมูล</span>
+              </button>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div class="sm:col-span-2">
                 <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Primary Email (ลูกค้า)</label>
@@ -943,10 +996,6 @@
 
     // =========================================================================
     // REPOSITORY PDF + JSON TEMPLATES (AUTO-LOADED FROM SAME GITHUB PAGES FOLDER)
-    // Files in https://ipoolnatt.github.io/pdf/:
-    //   - HPI.pdf + HPI.json
-    //   - GSB - Job Service Report.pdf + GSB.json
-    //   - AGS.pdf + AGS.json
     // =========================================================================
     function createCleanBlankA4PdfBase64(titleText = 'A4 Form Template') {
       const safeTitle = String(titleText).replace(/[()\\]/g, '');
@@ -993,7 +1042,6 @@ startxref
       return btoa(pdfContent);
     }
 
-    // Primary hosted templates matching your GitHub repository files
     const REPO_TEMPLATES = [
       {
         id: 'repo_hpi',
@@ -1229,6 +1277,26 @@ Solution :
       ]
     };
 
+    // Section field groups for targeted clear-data buttons
+    const SECTION_FIELD_GROUPS = {
+      customer: {
+        title: '1. ข้อมูลลูกค้า (Customer Details)',
+        fields: ['customerName', 'contactPerson', 'tel', 'ext', 'fax', 'customerAddress']
+      },
+      order: {
+        title: '2. ข้อมูลใบงานและอุปกรณ์ (Order & Device)',
+        fields: ['caseId', 'workOrderId', 'customerId', 'receivedDate', 'receivedTime', 'productModel', 'serialNo']
+      },
+      service: {
+        title: '3. อาการเสีย เวลาปฏิบัติงาน และวิธีแก้ไข',
+        fields: ['problemDesc', 'arrivalDT', 'startDT', 'fixedDT', 'finishDT', 'solution']
+      },
+      signatures: {
+        title: '4. อีเมลและลายเซ็น (Email & Signatures)',
+        fields: ['primaryEmail', 'customerSignName', 'customerSignDate', 'engineerSignName', 'engineerSignDate']
+      }
+    };
+
     const DEFAULT_COORDS = {
       customerName: { label: 'Customer Name', x: 35, y: 31, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
       contactPerson: { label: 'Contact Person', x: 45, y: 38.5, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
@@ -1308,7 +1376,6 @@ Solution :
     let activeGlobalPdfId = '';
     let currentPrintScaleMode = '1.00';
 
-    // Helper to identify and remove auto-generated presets (hpi (auto), gsb (auto), ags (auto))
     function isAutoSystemPreset(item) {
       if (!item || typeof item !== 'object') return false;
       const nameLower = String(item.name || '').trim().toLowerCase();
@@ -1322,10 +1389,38 @@ Solution :
     }
 
     // =========================================================================
+    // SECTION CLEAR HANDLERS (Smart Text Parser & Sections 1 - 4)
+    // =========================================================================
+    function clearSectionData(sectionKey) {
+      if (sectionKey === 'parser') {
+        const rawEl = document.getElementById('raw-text-input');
+        if (rawEl) {
+          rawEl.value = '';
+          rawEl.focus();
+        }
+        showToast('ล้างข้อความใน Smart Text Parser แล้ว', 'info');
+        return;
+      }
+
+      const sectionCfg = SECTION_FIELD_GROUPS[sectionKey];
+      if (!sectionCfg) return;
+
+      sectionCfg.fields.forEach(fieldName => {
+        if (Object.prototype.hasOwnProperty.call(formData, fieldName)) {
+          formData[fieldName] = '';
+        }
+        document.querySelectorAll(`.form-sync[data-field="${fieldName}"]`).forEach(el => {
+          el.value = '';
+        });
+        updateClearButtonVisibilityForId(fieldName, '');
+      });
+
+      renderAll();
+      showToast(`ล้างข้อมูลใน "${sectionCfg.title}" แล้ว`, 'info');
+    }
+
+    // =========================================================================
     // APPLY PARSED JSON PAYLOAD
-    // - When fromAutoRepo = true: applies coordinates/customFields to active form
-    //   WITHOUT adding "hpi (auto)", "gsb (auto)", "ags (auto)" into savedPositionsList
-    // - When fromAutoRepo = false (manual user JSON import): adds presets to list
     // =========================================================================
     function applyJsonConfigurationPayload(parsed, fallbackLabel = 'JSON Template', silent = false, options = {}) {
       if (!parsed || typeof parsed !== 'object') return false;
@@ -1680,7 +1775,6 @@ Solution :
           let jsonApplied = false;
           if (fetchedJsonObj) {
             const jsonLabel = repoTemplate.jsonFile.replace(/\.json$/i, '');
-            // Apply coordinates/customFields directly without adding hpi/gsb/ags (auto) to JSON Presets list
             jsonApplied = applyJsonConfigurationPayload(fetchedJsonObj, jsonLabel, true, { fromAutoRepo: true });
           }
 
@@ -1742,7 +1836,6 @@ Solution :
 
       const currentSelectedId = activeGlobalPdfId || activeSavedPdfId || '';
 
-      // 1) Sidebar instant-click PDF + JSON buttons
       const sidebarButtonsEl = document.getElementById('sidebar-global-pdf-buttons');
       if (sidebarButtonsEl) {
         const globalBtnsHtml = REPO_TEMPLATES.map(item => {
@@ -1795,7 +1888,6 @@ Solution :
         sidebarButtonsEl.innerHTML = globalBtnsHtml + localBtnsHtml;
       }
 
-      // 2) Top preview bar instant-click PDF + JSON buttons
       const topQuickButtonsEl = document.getElementById('top-quick-pdf-buttons');
       if (topQuickButtonsEl) {
         const allQuickItems = [
@@ -2204,7 +2296,6 @@ Solution :
       try {
         const raw = localStorage.getItem(SAVED_POSITIONS_STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
-        // Strip out hpi (auto), gsb (auto), ags (auto) if previously stored
         const filtered = Array.isArray(parsed)
           ? parsed.filter(item => !isAutoSystemPreset(item))
           : [];
@@ -2545,7 +2636,6 @@ Solution :
       }
     }
 
-    // Render PDF page at true A4 dimensions (210mm x 297mm) preserving exact PDF aspect ratio
     async function renderPdfPage(pageNum) {
       if (!currentPdfDoc) return;
       const pdfCanvas = document.getElementById('pdf-bg-canvas');
