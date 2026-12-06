@@ -1,0 +1,263 @@
+{
+  "app": "HP_CSO_CURRENT_COORDS",
+  "version": 2,
+  "coords": {
+    "customerName": {
+      "label": "Customer Name",
+      "x": 48.9,
+      "y": 54.5,
+      "size": 9,
+      "widthMm": 51.6,
+      "heightMm": 5.5,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "contactPerson": {
+      "label": "Contact Person",
+      "x": 39.4,
+      "y": 63,
+      "size": 9,
+      "widthMm": 61.1,
+      "heightMm": 5.3,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "tel": {
+      "label": "Tel",
+      "x": 21.6,
+      "y": 71,
+      "size": 9,
+      "widthMm": 25.2,
+      "heightMm": 5.2,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "ext": {
+      "label": "Ext",
+      "x": 54.9,
+      "y": 70.5,
+      "size": 9,
+      "widthMm": 9.9,
+      "heightMm": 5,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "fax": {
+      "label": "Fax",
+      "x": 74,
+      "y": 70.7,
+      "size": 9,
+      "widthMm": 26.1,
+      "heightMm": 5,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "customerAddress": {
+      "label": "Address",
+      "x": 27.9,
+      "y": 77.6,
+      "size": 9,
+      "widthMm": 73,
+      "heightMm": 5.3,
+      "alignX": "center",
+      "alignY": "top"
+    },
+    "caseId": {
+      "label": "Case ID",
+      "x": 150,
+      "y": 41.4,
+      "size": 9,
+      "widthMm": 23.7,
+      "heightMm": 5.5,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "workOrderId": {
+      "label": "Work Order ID",
+      "x": 150,
+      "y": 2.9,
+      "size": 9,
+      "widthMm": 48,
+      "heightMm": 5.5,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "customerId": {
+      "label": "Customer ID",
+      "x": 175.4,
+      "y": 41.5,
+      "size": 9,
+      "widthMm": 28.8,
+      "heightMm": 5.5,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "receivedDate": {
+      "label": "Received Date",
+      "x": 15.6,
+      "y": 96.4,
+      "size": 9,
+      "widthMm": 23.3,
+      "heightMm": 5.2,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "receivedTime": {
+      "label": "Received Time",
+      "x": 41.6,
+      "y": 96.2,
+      "size": 9,
+      "widthMm": 14.2,
+      "heightMm": 5.2,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "productModel": {
+      "label": "Product Model",
+      "x": 136.2,
+      "y": 70.6,
+      "size": 9,
+      "widthMm": 57.5,
+      "heightMm": 5.2,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "serialNo": {
+      "label": "Serial No.",
+      "x": 121.2,
+      "y": 77.7,
+      "size": 9,
+      "widthMm": 72.9,
+      "heightMm": 5.5,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "problemDesc": {
+      "label": "Problem Description",
+      "x": 15.6,
+      "y": 110.5,
+      "size": 9,
+      "widthMm": 177.8,
+      "heightMm": 5.5,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "arrivalDT": {
+      "label": "Arrival D/T",
+      "x": 164.6,
+      "y": 9.9,
+      "size": 9,
+      "widthMm": 22.8,
+      "heightMm": 5,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "startDT": {
+      "label": "Start D/T",
+      "x": 61.4,
+      "y": 96.1,
+      "size": 9,
+      "widthMm": 23.8,
+      "heightMm": 5,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "fixedDT": {
+      "label": "Fixed D/T",
+      "x": 164.2,
+      "y": 16.9,
+      "size": 9,
+      "widthMm": 22.5,
+      "heightMm": 5,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "finishDT": {
+      "label": "Finish D/T",
+      "x": 107.8,
+      "y": 95.6,
+      "size": 9,
+      "widthMm": 23.3,
+      "heightMm": 5,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "solution": {
+      "label": "Solution",
+      "x": 15.9,
+      "y": 130.9,
+      "size": 9,
+      "widthMm": 176.7,
+      "heightMm": 0,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "primaryEmail": {
+      "label": "Primary Email",
+      "x": 115.9,
+      "y": 3.4,
+      "size": 9,
+      "widthMm": 29.6,
+      "heightMm": 5.2,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "customerSignName": {
+      "label": "Customer Sign",
+      "x": 36.4,
+      "y": 248.6,
+      "size": 9,
+      "widthMm": 60.2,
+      "heightMm": 5.2,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "customerSignDate": {
+      "label": "Customer Date",
+      "x": 38.1,
+      "y": 255.3,
+      "size": 9,
+      "widthMm": 57.1,
+      "heightMm": 5,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "engineerSignName": {
+      "label": "Engineer Sign",
+      "x": 128.6,
+      "y": 248.9,
+      "size": 9,
+      "widthMm": 60.8,
+      "heightMm": 5.2,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "engineerSignDate": {
+      "label": "Engineer Date",
+      "x": 128.9,
+      "y": 255.4,
+      "size": 9,
+      "widthMm": 59.7,
+      "heightMm": 5,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "custom_f_1796491268112_zfn5": {
+      "label": "product",
+      "x": 127.7,
+      "y": 63.4,
+      "size": 9,
+      "widthMm": 66,
+      "heightMm": 5.3,
+      "alignX": "center",
+      "alignY": "center"
+    }
+  },
+  "customFields": [
+    {
+      "id": "f_1796491268112_zfn5",
+      "label": "product",
+      "value": ""
+    }
+  ]
+}
