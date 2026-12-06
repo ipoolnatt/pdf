@@ -1,0 +1,117 @@
+{
+  "app": "HP_CSO_CURRENT_COORDS",
+  "version": 2,
+  "coords": {
+    "customerName": {
+      "label": "Customer Name",
+      "x": 42.2,
+      "y": 48.4,
+      "size": 9,
+      "widthMm": 62,
+      "heightMm": 5.3,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "contactPerson": {
+      "label": "Contact Person",
+      "x": 40.4,
+      "y": 84.2,
+      "size": 9,
+      "widthMm": 63.5,
+      "heightMm": 5.3,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "tel": {
+      "label": "Tel",
+      "x": 41.4,
+      "y": 90.6,
+      "size": 9,
+      "widthMm": 61.4,
+      "heightMm": 5.2,
+      "alignX": "left",
+      "alignY": "top"
+    },
+    "customerAddress": {
+      "label": "Address",
+      "x": 42.2,
+      "y": 54.5,
+      "size": 9,
+      "widthMm": 61.3,
+      "heightMm": 5.3,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "caseId": {
+      "label": "Case ID",
+      "x": 160.1,
+      "y": 27.3,
+      "size": 9,
+      "widthMm": 26.9,
+      "heightMm": 5.5,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "customerId": {
+      "label": "Customer ID",
+      "x": 137.8,
+      "y": 72.7,
+      "size": 9,
+      "widthMm": 54.5,
+      "heightMm": 5.5,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "productModel": {
+      "label": "Product Model",
+      "x": 169,
+      "y": 48.2,
+      "size": 9,
+      "widthMm": 32.6,
+      "heightMm": 5.2,
+      "alignX": "left",
+      "alignY": "center"
+    },
+    "serialNo": {
+      "label": "Serial No.",
+      "x": 138.4,
+      "y": 54.1,
+      "size": 9,
+      "widthMm": 53.9,
+      "heightMm": 5.5,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "problemDesc": {
+      "label": "Problem Description",
+      "x": 41.5,
+      "y": 103.1,
+      "size": 9,
+      "widthMm": 62.2,
+      "heightMm": 5.3,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "solution": {
+      "label": "Solution",
+      "x": 40,
+      "y": 151,
+      "size": 9,
+      "widthMm": 64.3,
+      "heightMm": 5.3,
+      "alignX": "center",
+      "alignY": "center"
+    },
+    "engineerSignDate": {
+      "label": "Engineer Date",
+      "x": 42.4,
+      "y": 273.3,
+      "size": 9,
+      "widthMm": 28,
+      "heightMm": 5,
+      "alignX": "center",
+      "alignY": "center"
+    }
+  },
+  "customFields": []
+}
