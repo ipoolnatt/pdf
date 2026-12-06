@@ -1,0 +1,3544 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HP Customer Service Order Generator (HPI-CL-6 Rev 02)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Sarabun & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <!-- PDF.js for PDF background rendering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --a4-width: 210mm;
+      --a4-height: 297mm;
+      --print-scale: 1.00;
+      --print-offset-x: 0mm;
+      --print-offset-y: 0mm;
+    }
+
+    body {
+      font-family: 'Sarabun', 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* True physical A4 sheet dimensions (210mm x 297mm) */
+    .a4-sheet {
+      width: var(--a4-width);
+      height: var(--a4-height);
+      min-width: var(--a4-width);
+      min-height: var(--a4-height);
+      background: #ffffff;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      position: relative;
+      box-sizing: border-box;
+      overflow: hidden;
+      transform-origin: top left;
+      color: #000000;
+      font-family: 'TH Sarabun PSK', 'Sarabun', Arial, sans-serif;
+    }
+
+    /* Dedicated 1mm screen calibration ruler for exact physical A4 verification */
+    #mm-calibration-ruler {
+      width: 100mm;
+      height: 0;
+      position: fixed;
+      top: -1000px;
+      left: -1000px;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    .draggable-field {
+      position: absolute;
+      cursor: move;
+      user-select: none;
+      padding: 1px 4px;
+      border-radius: 3px;
+      transition: background-color 0.15s, outline 0.15s;
+      white-space: pre-wrap;
+      line-height: 1.25;
+      z-index: 20;
+      font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;
+    }
+    .adjust-mode-active .draggable-field {
+      background-color: rgba(14, 165, 233, 0.16);
+      outline: 1.5px dashed #0284c7;
+    }
+    .adjust-mode-active .draggable-field.has-box-frame {
+      outline: 1.5px solid rgba(2, 132, 199, 0.75);
+      background-color: rgba(14, 165, 233, 0.10);
+    }
+    .adjust-mode-active .draggable-field:hover,
+    .adjust-mode-active .draggable-field.selected-field {
+      background-color: rgba(14, 165, 233, 0.28);
+      outline: 2px solid #0369a1;
+      z-index: 30;
+    }
+
+    .resize-handle {
+      display: none;
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #ffffff;
+      border: 1.5px solid #0369a1;
+      border-radius: 2px;
+      z-index: 40;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.1s, background-color 0.1s;
+    }
+    .resize-handle:hover {
+      background: #0284c7;
+      transform: scale(1.2);
+    }
+    .adjust-mode-active .draggable-field.selected-field .resize-handle {
+      display: block;
+    }
+    .resize-handle.handle-nw { top: -4px; left: -4px; cursor: nwse-resize; }
+    .resize-handle.handle-n  { top: -4px; left: 50%; transform: translateX(-50%); cursor: ns-resize; width: 14px; height: 6px; }
+    .resize-handle.handle-ne { top: -4px; right: -4px; cursor: nesw-resize; }
+    .resize-handle.handle-e  { top: 50%; right: -4px; transform: translateY(-50%); cursor: ew-resize; width: 6px; height: 14px; }
+    .resize-handle.handle-se { bottom: -4px; right: -4px; cursor: nwse-resize; }
+    .resize-handle.handle-s  { bottom: -4px; left: 50%; transform: translateX(-50%); cursor: ns-resize; width: 14px; height: 6px; }
+    .resize-handle.handle-sw { bottom: -4px; left: -4px; cursor: nesw-resize; }
+    .resize-handle.handle-w  { top: 50%; left: -4px; transform: translateY(-50%); cursor: ew-resize; width: 6px; height: 14px; }
+
+    .adjust-mode-active .draggable-field.selected-field .resize-handle.handle-n:hover,
+    .adjust-mode-active .draggable-field.selected-field .resize-handle.handle-s:hover {
+      transform: translateX(-50%) scale(1.15);
+    }
+    .adjust-mode-active .draggable-field.selected-field .resize-handle.handle-e:hover,
+    .adjust-mode-active .draggable-field.selected-field .resize-handle.handle-w:hover {
+      transform: translateY(-50%) scale(1.15);
+    }
+
+    .overlay-only-mode .form-chrome {
+      visibility: hidden !important;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      html, body {
+        width: 210mm;
+        height: 297mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: hidden !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #preview-wrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        background: transparent !important;
+        display: block !important;
+        width: 210mm !important;
+        height: 297mm !important;
+      }
+      #a4-stage {
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        position: relative !important;
+      }
+      #a4-canvas {
+        position: absolute !important;
+        left: 50% !important;
+        top: 50% !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        transform: translate(calc(-50% + var(--print-offset-x, 0mm)), calc(-50% + var(--print-offset-y, 0mm))) scale(var(--print-scale, 1.00)) !important;
+        transform-origin: center center !important;
+        page-break-after: avoid;
+        page-break-inside: avoid;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .draggable-field {
+        background-color: transparent !important;
+        outline: none !important;
+      }
+      .resize-handle {
+        display: none !important;
+      }
+      .empty-field-hint {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+  <!-- Calibration ruler element to measure exact CSS mm -> px on current display -->
+  <div id="mm-calibration-ruler" aria-hidden="true"></div>
+
+  <!-- Top Navbar (Hidden on Print) -->
+  <header class="no-print bg-slate-900 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-md z-40 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-full bg-[#0096D6] flex items-center justify-center font-bold text-white italic text-lg tracking-tighter shadow-inner">
+        hp
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold leading-tight flex items-center gap-2">
+          HP Customer Service Order
+          <span class="text-[11px] bg-sky-500/20 text-sky-300 border border-sky-400/30 px-2 py-0.5 rounded-full font-normal">HPI-CL-6 Rev 02</span>
+          <span class="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full font-semibold">True A4 (210×297mm)</span>
+        </h1>
+        <p class="text-[11px] text-slate-400">ระบบสร้างและกรอกใบงานบริการแบบเรียลไทม์ แสดงผลไฟล์ PDF ขนาดจริง A4 ทั้งหน้าจอและการพิมพ์</p>
+      </div>
+    </div>
+
+    <!-- Action Toolbar & Print Scale Control -->
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" onclick="loadSampleData()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1.5 border border-slate-700 transition cursor-pointer" title="โหลดข้อมูลตัวอย่าง GSB">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-sky-400"></i>
+        <span>โหลดตัวอย่าง</span>
+      </button>
+
+      <button type="button" onclick="clearAllData()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/60 text-rose-300 text-xs font-medium flex items-center gap-1.5 border border-slate-700 hover:border-rose-800 transition cursor-pointer" title="ล้างข้อมูลทั้งหมด">
+        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+        <span>ล้างข้อมูล</span>
+      </button>
+
+      <div class="h-5 w-px bg-slate-700 mx-0.5 hidden sm:block"></div>
+      <!-- Print Scale Selector (Default 100% Actual A4 Size + Fit to Printable Area) -->
+      <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1" title="เลือกสเกลการพิมพ์และการจัดกึ่งกลางหน้า A4">
+        <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+        <label for="print-scale-select" class="text-[11px] text-slate-300 whitespace-nowrap">Scale พิมพ์:</label>
+        <select id="print-scale-select" onchange="handlePrintScaleChange(this.value)" class="bg-slate-900 text-emerald-300 font-semibold text-xs rounded px-1.5 py-0.5 border border-slate-600 focus:outline-none focus:border-sky-400 cursor-pointer">
+          <option value="1.00" selected>Actual Size A4 (100% - กึ่งกลาง)</option>
+          <option value="fit_printable">Fit to Printable Area (94% - กึ่งกลาง)</option>
+          <option value="fit">Fit Area (95% - กึ่งกลาง)</option>
+          <option value="0.97">Fit Tight (97% - กึ่งกลาง)</option>
+          <option value="0.92">Safe Margin (92% - กึ่งกลาง)</option>
+          <option value="0.90">90% (กึ่งกลาง)</option>
+          <option value="0.85">85% (กึ่งกลาง)</option>
+        </select>
+      </div>
+
+      <button type="button" onclick="printOverlayOnly()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer" title="พิมพ์เฉพาะข้อความลงบนกระดาษฟอร์มเปล่าที่มีอยู่แล้ว">
+        <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+        <span>พิมพ์เฉพาะข้อความ (Overlay)</span>
+      </button>
+
+      <button type="button" onclick="printFullForm()" class="px-3.5 py-1.5 rounded-lg bg-[#0096D6] hover:bg-sky-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md transition cursor-pointer" title="พิมพ์หรือบันทึก PDF ขนาดจริง A4">
+        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+        <span>พิมพ์ / บันทึก PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast Notification Box -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main Split Screen Workspace -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- LEFT PANEL: Editor & Controls -->
+    <aside class="no-print w-full lg:w-[460px] xl:w-[510px] bg-white border-r border-slate-200 flex flex-col h-1/2 lg:h-full shrink-0 shadow-sm z-20">
+      
+      <!-- Navigation Tabs -->
+      <div class="flex border-b border-slate-200 bg-slate-50 px-2 pt-2 gap-1 text-xs font-semibold shrink-0 overflow-x-auto">
+        <button type="button" onclick="switchTab('form')" id="tab-btn-form" class="tab-btn px-3 py-2 rounded-t-lg border-t border-x border-slate-200 bg-white text-sky-700 flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="file-edit" class="w-3.5 h-3.5"></i> ดึงข้อความ & แก้ไขข้อมูลใบงาน
+        </button>
+        <button type="button" onclick="switchTab('layout')" id="tab-btn-layout" class="tab-btn px-3 py-2 rounded-t-lg text-slate-600 hover:text-slate-900 flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="file-up" class="w-3.5 h-3.5"></i> ไฟล์ PDF & จัดตำแหน่ง
+        </button>
+      </div>
+
+      <!-- Tab Contents Container -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-5">
+
+        <!-- COMBINED TAB: SMART TEXT PARSER + FORM FIELDS EDITOR -->
+        <section id="tab-form" class="tab-pane space-y-4">
+
+          <!-- Quick Built-in PDF Buttons Card (Every Device on Netlify - No Dropdown) -->
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
+                <i data-lucide="file-check-2" class="w-4 h-4 text-emerald-600"></i>
+                เลือกไฟล์ PDF ในระบบ (พร้อมใช้ทุกเครื่องบน Netlify)
+              </h2>
+              <span class="text-[10px] font-semibold bg-emerald-600 text-white px-2 py-0.5 rounded-full shrink-0">Global PDFs</span>
+            </div>
+
+            <!-- Instant Clickable PDF Buttons Container (Rendered Dynamically) -->
+            <div id="sidebar-global-pdf-buttons" class="grid grid-cols-1 gap-1.5" role="group" aria-label="เลือกไฟล์ PDF ในระบบ"></div>
+
+            <p class="text-[11px] text-emerald-800 leading-snug">
+              กดปุ่มเลือกไฟล์ PDF ได้ทันทีโดยไม่ต้องเปิดเมนูย่อย แสดงผลขนาดจริง A4 (<strong>210 × 297 mm</strong>) คงสัดส่วนแท้จริงเสมอ
+            </p>
+          </div>
+
+          <!-- Saved Positions Manager Placed Directly Below "เลือกไฟล์ PDF ในระบบ (พร้อมใช้ทุกเครื่องบน Netlify)" -->
+          <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2.5 shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-600"></i> ตำแหน่งที่บันทึกไว้
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="exportSavedPositionsJson()"
+                  class="px-2 py-0.5 rounded bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 text-[10px] font-semibold flex items-center gap-1 cursor-pointer transition"
+                  title="ส่งออกตำแหน่งที่บันทึกไว้ทั้งหมดเป็นไฟล์ JSON"
+                >
+                  <i data-lucide="download" class="w-3 h-3"></i> Export
+                </button>
+                <button
+                  type="button"
+                  onclick="document.getElementById('import-positions-file-input').click()"
+                  class="px-2 py-0.5 rounded bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white border border-sky-200 text-[10px] font-semibold flex items-center gap-1 cursor-pointer transition"
+                  title="นำเข้าไฟล์ตำแหน่ง JSON กลับเข้ามา"
+                >
+                  <i data-lucide="upload" class="w-3 h-3"></i> Import
+                </button>
+                <input
+                  type="file"
+                  id="import-positions-file-input"
+                  accept="application/json,.json"
+                  onchange="handleImportPositionsFile(event)"
+                  class="hidden"
+                />
+                <span id="saved-positions-count" class="text-[10px] font-semibold text-slate-500">0 ชุด</span>
+              </div>
+            </div>
+
+            <div class="flex gap-1.5">
+              <input
+                type="text"
+                id="position-preset-name"
+                placeholder="ตั้งชื่อตำแหน่ง เช่น ฟอร์ม HP หน้า 1"
+                onkeydown="if(event.key==='Enter'){ event.preventDefault(); addNamedPositionPreset(); }"
+                class="flex-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:bg-white outline-none"
+              />
+              <button
+                type="button"
+                onclick="addNamedPositionPreset()"
+                class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold flex items-center gap-1 whitespace-nowrap cursor-pointer transition"
+              >
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> บันทึกเพิ่ม
+              </button>
+            </div>
+
+            <div id="saved-positions-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5">
+              <div class="text-[11px] text-slate-400 text-center py-2.5 border border-dashed border-slate-200 rounded-lg">
+                ยังไม่มีตำแหน่งที่บันทึกไว้ — พิมพ์ชื่อแล้วกด "บันทึกเพิ่ม" หรือกด Import ไฟล์ JSON
+              </div>
+            </div>
+
+            <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between gap-2 text-[10px] text-slate-500">
+              <span>ไฟล์สำรองตำแหน่งปัจจุบัน (.json):</span>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="exportCurrentCoordsOnlyJson()"
+                  class="text-slate-700 hover:text-sky-700 font-semibold underline cursor-pointer"
+                >
+                  Export เฉพาะชุดปัจจุบัน
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Smart Text Parser Box -->
+          <div class="bg-sky-50 border border-sky-200 rounded-xl p-3.5">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div>
+                <h2 class="text-sm font-bold text-sky-950 flex items-center gap-1.5">
+                  <i data-lucide="wand-2" class="w-4 h-4 text-sky-600"></i>
+                  Smart Text Parser (วางข้อความสรุปงาน)
+                </h2>
+                <p class="text-xs text-sky-700 mt-0.5">วางข้อความแจ้งซ่อมจากระบบหรือแชท แล้วกดปุ่มดึงข้อมูลลงใบงานด้านล่างอัตโนมัติ</p>
+              </div>
+            </div>
+
+            <textarea id="raw-text-input" rows="8" class="w-full rounded-lg border border-sky-300 bg-white p-2.5 text-xs font-mono text-slate-800 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none leading-relaxed" placeholder="วางข้อความสรุปงานที่นี่..."></textarea>
+
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" id="opt-full-address" class="rounded text-sky-600 focus:ring-sky-500" />
+                <span>ใช้ที่อยู่เต็ม (Site Name + Site Address)</span>
+              </label>
+
+              <button type="button" onclick="parseRawText()" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                <i data-lucide="arrow-down-to-line" class="w-4 h-4"></i>
+                <span>ดึงข้อมูลลงฟอร์ม</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Customer Info -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
+              <i data-lucide="building-2" class="w-3.5 h-3.5 text-sky-600"></i> 1. ข้อมูลลูกค้า (Customer Details)
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Customer OR Company Name</label>
+                <input type="text" data-field="customerName" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Contact Person (ผู้ติดต่อ)</label>
+                <input type="text" data-field="contactPerson" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Tel (เบอร์โทร)</label>
+                <input type="text" data-field="tel" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Ext</label>
+                <input type="text" data-field="ext" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Fax</label>
+                <input type="text" data-field="fax" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Customer Address (ที่อยู่ลูกค้า / สาขา)</label>
+                <textarea rows="2" data-field="customerAddress" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Order & Product Info -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
+              <i data-lucide="hash" class="w-3.5 h-3.5 text-sky-600"></i> 2. ข้อมูลใบงานและอุปกรณ์ (Order & Device)
+            </h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Case ID (ลำดับงานที่แจ้ง)</label>
+                <input type="text" data-field="caseId" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Work Order ID (ลำดับงานที่ซ่อม)</label>
+                <input type="text" data-field="workOrderId" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Customer ID (CSO No.)</label>
+                <input type="text" data-field="customerId" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Received Date (DD/MM/YYYY)</label>
+                <input type="text" data-field="receivedDate" placeholder="04/12/2026" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Received Time (HH:MM)</label>
+                <input type="text" data-field="receivedTime" placeholder="13:26" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Product No. OR Model</label>
+                <input type="text" data-field="productModel" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Serial No. OR SAID</label>
+                <input type="text" data-field="serialNo" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Problem, Timestamps & Solution -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
+              <i data-lucide="wrench" class="w-3.5 h-3.5 text-sky-600"></i> 3. อาการเสีย เวลาปฏิบัติงาน และวิธีแก้ไข
+            </h3>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Problem Description (รายละเอียดของปัญหา)</label>
+              <textarea rows="2" data-field="problemDesc" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Arrival D/T (DD/MM/YYYY HH:MM)</label>
+                <input type="text" data-field="arrivalDT" placeholder="เช่น 04/12/2026 14:30" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Start D/T (DD/MM/YYYY HH:MM)</label>
+                <input type="text" data-field="startDT" placeholder="เช่น 04/12/2026 14:35" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">System Fixed D/T (DD/MM/YYYY HH:MM)</label>
+                <input type="text" data-field="fixedDT" placeholder="เช่น 04/12/2026 15:20" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Finish D/T (DD/MM/YYYY HH:MM)</label>
+                <input type="text" data-field="finishDT" placeholder="เช่น 04/12/2026 15:30" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+            </div>
+
+            <!-- Solution field: always left blank for manual input without auto-fill -->
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Solution (วิธีการแก้ไข — กรอกข้อความเอง)</label>
+              <textarea rows="3" data-field="solution" placeholder="พิมพ์วิธีการแก้ไขที่นี่..." style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+            </div>
+          </div>
+
+          <!-- Email & Signatures -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
+              <i data-lucide="pen-tool" class="w-3.5 h-3.5 text-sky-600"></i> 4. อีเมลและลายเซ็น (Email & Signatures)
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Primary Email (ลูกค้า)</label>
+                <input type="text" data-field="primaryEmail" placeholder="example@gsb.or.th" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">ชื่อลูกค้าผู้ลงนาม (ในวงเล็บ)</label>
+                <input type="text" data-field="customerSignName" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">วันที่ลูกค้าลงนาม (DD/MM/YYYY)</label>
+                <input type="text" data-field="customerSignDate" placeholder="04/12/2026" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">ชื่อช่างผู้ลงนาม (ในวงเล็บ)</label>
+                <input type="text" data-field="engineerSignName" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">วันที่ช่างลงนาม (DD/MM/YYYY)</label>
+                <input type="text" data-field="engineerSignDate" placeholder="04/12/2026" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom User-Defined Fields Section -->
+          <div class="bg-sky-50/60 border border-sky-200 rounded-xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between border-b border-sky-200/80 pb-1.5">
+              <h3 class="text-xs font-bold text-sky-950 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="list-plus" class="w-3.5 h-3.5 text-sky-600"></i> 5. ช่องใส่ข้อมูลเพิ่มเติมเอง (Custom Fields)
+              </h3>
+              <span id="custom-fields-count" class="text-[10px] font-semibold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-full">0 ช่อง</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-white border border-sky-200 rounded-lg p-2.5">
+              <div class="sm:col-span-5">
+                <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">ชื่อหัวข้อช่องใหม่</label>
+                <input
+                  type="text"
+                  id="new-custom-field-label"
+                  placeholder="เช่น หมายเหตุเพิ่มเติม / เลขที่ใบเบิก"
+                  onkeydown="if(event.key==='Enter'){ event.preventDefault(); addCustomField(); }"
+                  class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:bg-white outline-none"
+                />
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">ค่าเริ่มต้น (ไม่บังคับ)</label>
+                <input
+                  type="text"
+                  id="new-custom-field-value"
+                  placeholder="ข้อความในช่อง..."
+                  onkeydown="if(event.key==='Enter'){ event.preventDefault(); addCustomField(); }"
+                  class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:bg-white outline-none"
+                />
+              </div>
+              <div class="sm:col-span-3 flex items-end">
+                <button
+                  type="button"
+                  onclick="addCustomField()"
+                  class="w-full py-1.5 px-2.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition shadow-sm"
+                >
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>เพิ่มช่อง</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="custom-fields-list" class="space-y-2.5">
+              <div class="text-xs text-slate-400 text-center py-3 bg-white border border-dashed border-slate-200 rounded-lg">
+                ยังไม่มีช่องข้อมูลที่สร้างเอง — พิมพ์ชื่อหัวข้อด้านบนแล้วกด "เพิ่มช่อง"
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Field Inspector & Quick Preset Controls -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-sky-600"></i> 6. ช่องที่เลือก & ปรับแต่งขนาดอักษร
+              </h3>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full cursor-pointer">
+                <input type="checkbox" id="toggle-adjust-mode-form" checked onchange="syncAdjustModeToggles(this.checked)" class="rounded text-amber-600 focus:ring-amber-500" />
+                <span>ลาก/ย่อขยายกรอบ</span>
+              </label>
+            </div>
+
+            <!-- Global Font Size Controller (All Fields Simultaneously) -->
+            <div class="bg-sky-50/90 border border-sky-200 rounded-lg p-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold text-sky-950 flex items-center gap-1">
+                    <i data-lucide="type" class="w-3.5 h-3.5 text-sky-600"></i>
+                    ปรับขนาดตัวหนังสือทั้งหมดพร้อมกัน
+                  </span>
+                  <p class="text-[10px] text-sky-700">เปลี่ยนขนาดอักษร (pt) ของทุกช่องบนใบงานในคราวเดียว</p>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onclick="stepAllFontSizes(-0.5)"
+                    class="w-6 h-6 rounded border border-sky-300 bg-white hover:bg-sky-600 hover:text-white text-sky-800 font-bold text-xs flex items-center justify-center cursor-pointer transition"
+                    title="ลดขนาดตัวหนังสือทั้งหมดลง 0.5 pt"
+                  >
+                    -
+                  </button>
+                  <input
+                    type="number"
+                    id="global-font-size-input"
+                    min="5"
+                    max="48"
+                    step="0.5"
+                    value="9"
+                    onchange="setAllFontSizesExact(this.value)"
+                    class="w-14 rounded border border-sky-300 bg-white px-1.5 py-0.5 text-xs font-bold text-center text-sky-950 focus:ring-2 focus:ring-sky-500 outline-none"
+                    title="ขนาดตัวหนังสืออ้างอิง/ล่าสุด (pt)"
+                  />
+                  <span class="text-[10px] font-semibold text-sky-800">pt</span>
+                  <button
+                    type="button"
+                    onclick="stepAllFontSizes(0.5)"
+                    class="w-6 h-6 rounded border border-sky-300 bg-white hover:bg-sky-600 hover:text-white text-sky-800 font-bold text-xs flex items-center justify-center cursor-pointer transition"
+                    title="เพิ่มขนาดตัวหนังสือทั้งหมดขึ้น 0.5 pt"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <input
+                  type="range"
+                  id="global-font-size-slider"
+                  min="6"
+                  max="24"
+                  step="0.5"
+                  value="9"
+                  oninput="setAllFontSizesExact(this.value)"
+                  class="flex-1 accent-sky-600 cursor-pointer h-1.5 bg-sky-200 rounded-lg"
+                  title="ลากเพื่อปรับขนาดตัวหนังสือทั้งหมดพร้อมกัน"
+                />
+                <span id="global-font-size-badge" class="text-[10px] font-mono font-bold text-sky-800 bg-white border border-sky-200 px-1.5 py-0.5 rounded shrink-0">
+                  9pt
+                </span>
+              </div>
+            </div>
+
+            <!-- Fine-tune Selected Field Controls -->
+            <div id="selected-field-inspector" class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-700">ช่องที่เลือก: <span id="insp-field-name" class="text-sky-600">คลิกที่ข้อความบนใบงาน</span></span>
+                <button type="button" onclick="resetCustomPositions()" class="text-[10px] text-rose-600 hover:underline cursor-pointer">รีเซ็ตตำแหน่งเริ่มต้น</button>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[10px] text-slate-500">X (mm)</label>
+                  <input type="number" step="0.5" id="insp-x" onchange="updateSelectedCoord('x', this.value)" class="w-full border border-slate-300 rounded px-2 py-1 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-500">Y (mm)</label>
+                  <input type="number" step="0.5" id="insp-y" onchange="updateSelectedCoord('y', this.value)" class="w-full border border-slate-300 rounded px-2 py-1 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-500">ขนาดตัวอักษร (pt)</label>
+                  <input type="number" step="0.5" id="insp-size" onchange="updateSelectedCoord('size', this.value)" class="w-full border border-slate-300 rounded px-2 py-1 text-xs" />
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-slate-100 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <span class="text-[10px] font-bold text-slate-700">กรอบกำหนดพื้นที่ & การจัดกึ่งกลาง</span>
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="fitSelectedFieldToText()" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded cursor-pointer transition">
+                      จัดให้พอดีกับข้อความ
+                    </button>
+                    <button type="button" onclick="centerSelectedFieldInBox()" class="text-[10px] font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2 py-0.5 rounded cursor-pointer transition">
+                      จัดกึ่งกลางกรอบ (X & Y)
+                    </button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] text-slate-500">ความกว้างกรอบ (mm, 0 = อัตโนมัติ)</label>
+                    <input type="number" min="0" max="210" step="0.5" id="insp-width" placeholder="0" onchange="updateSelectedCoord('widthMm', this.value)" class="w-full border border-slate-300 rounded px-2 py-1 text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-slate-500">ความสูงกรอบ (mm, 0 = อัตโนมัติ)</label>
+                    <input type="number" min="0" max="297" step="0.5" id="insp-height" placeholder="0" onchange="updateSelectedCoord('heightMm', this.value)" class="w-full border border-slate-300 rounded px-2 py-1 text-xs" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] text-slate-500 mb-1">แนวแกน X (แนวนอน)</label>
+                    <div class="grid grid-cols-3 gap-1">
+                      <button type="button" data-align-x="left" onclick="updateSelectedCoord('alignX', 'left')" class="insp-align-x py-1 rounded border border-slate-300 text-[10px] font-semibold text-slate-700 hover:bg-sky-50 cursor-pointer">ซ้าย</button>
+                      <button type="button" data-align-x="center" onclick="updateSelectedCoord('alignX', 'center')" class="insp-align-x py-1 rounded border border-slate-300 text-[10px] font-semibold text-slate-700 hover:bg-sky-50 cursor-pointer">กลาง</button>
+                      <button type="button" data-align-x="right" onclick="updateSelectedCoord('alignX', 'right')" class="insp-align-x py-1 rounded border border-slate-300 text-[10px] font-semibold text-slate-700 hover:bg-sky-50 cursor-pointer">ขวา</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-slate-500 mb-1">แนวแกน Y (แนวตั้ง)</label>
+                    <div class="grid grid-cols-3 gap-1">
+                      <button type="button" data-align-y="top" onclick="updateSelectedCoord('alignY', 'top')" class="insp-align-y py-1 rounded border border-slate-300 text-[10px] font-semibold text-slate-700 hover:bg-sky-50 cursor-pointer">บน</button>
+                      <button type="button" data-align-y="center" onclick="updateSelectedCoord('alignY', 'center')" class="insp-align-y py-1 rounded border border-slate-300 text-[10px] font-semibold text-slate-700 hover:bg-sky-50 cursor-pointer">กลาง</button>
+                      <button type="button" data-align-y="bottom" onclick="updateSelectedCoord('alignY', 'bottom')" class="insp-align-y py-1 rounded border border-slate-300 text-[10px] font-semibold text-slate-700 hover:bg-sky-50 cursor-pointer">ล่าง</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-0.5">
+              <button type="button" onclick="saveLayoutPreset()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer">
+                <i data-lucide="save" class="w-3.5 h-3.5"></i> บันทึกตำแหน่งด่วน
+              </button>
+              <button type="button" onclick="loadLayoutPreset()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer">
+                <i data-lucide="folder-open" class="w-3.5 h-3.5"></i> โหลดตำแหน่งด่วน
+              </button>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- TAB 2: PDF TEMPLATES (GLOBAL BUILT-IN + LOCAL SAVED) -->
+        <section id="tab-layout" class="tab-pane hidden space-y-4">
+
+          <!-- Global Built-in PDFs Library (Available on Every Device / Netlify) -->
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-emerald-950 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-600"></i> ไฟล์ PDF ในตัวระบบ (ใช้ได้ทุกเครื่องบน Netlify)
+              </h3>
+              <span id="global-pdf-count" class="text-[11px] font-semibold bg-emerald-600 text-white px-2 py-0.5 rounded-full">0 ไฟล์</span>
+            </div>
+            <p class="text-[11px] text-emerald-800 leading-relaxed">
+              ไฟล์ PDF ในส่วนนี้ถูกฝังไว้ในหน้าเว็บโดยตรง เมื่อ Deploy ขึ้น <strong>netlify.app</strong> แล้ว ไม่ว่าจะเปิดจากคอมพิวเตอร์ มือถือ หรือเบราว์เซอร์เครื่องไหน ก็สามารถกดเลือกไฟล์ PDF ขนาดจริง A4 ได้ทันที
+            </p>
+            <div id="global-pdf-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Fit to Printable Area Scale Box -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-emerald-600"></i> ตั้งค่า Scale การพิมพ์ (A4 Center & Fit)
+              </h3>
+              <span id="print-scale-badge" class="text-[11px] font-mono font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full">100%</span>
+            </div>
+            <p class="text-[11px] text-slate-600">
+              เวลาสั่งพิมพ์ ระบบจะจัดหน้าใบงานและข้อความให้อยู่กึ่งกลางหน้า A4 อัตโนมัติ สามารถเลือก <strong>Fit to Printable Area</strong> เพื่อให้พอดีพื้นที่พิมพ์ของเครื่องพิมพ์ได้
+            </p>
+            <div class="grid grid-cols-2 gap-1.5 pt-1">
+              <button type="button" onclick="setPrintScaleMode('fit_printable')" class="py-1.5 px-2 rounded-lg bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-900 border border-emerald-300 text-[11px] font-bold cursor-pointer transition">
+                Fit to Printable Area (94%)
+              </button>
+              <button type="button" onclick="setPrintScaleMode('1.00')" class="py-1.5 px-2 rounded-lg bg-white hover:bg-emerald-600 hover:text-white text-emerald-800 border border-emerald-300 text-[11px] font-bold cursor-pointer transition">
+                100% Actual A4 (กึ่งกลาง)
+              </button>
+              <button type="button" onclick="setPrintScaleMode('fit')" class="py-1.5 px-2 rounded-lg bg-white hover:bg-emerald-600 hover:text-white text-emerald-800 border border-emerald-300 text-[11px] font-bold cursor-pointer transition">
+                Fit Area (95%)
+              </button>
+              <button type="button" onclick="setPrintScaleMode('0.92')" class="py-1.5 px-2 rounded-lg bg-white hover:bg-emerald-600 hover:text-white text-emerald-800 border border-emerald-300 text-[11px] font-bold cursor-pointer transition">
+                Safe Margin (92%)
+              </button>
+            </div>
+          </div>
+
+          <!-- Local Browser Saved PDF Templates Library -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="bookmark-check" class="w-3.5 h-3.5 text-sky-600"></i> ไฟล์ PDF ที่บันทึกในเครื่องนี้ (IndexedDB)
+              </h3>
+              <span id="saved-pdf-count" class="text-[11px] font-semibold text-slate-500">0 ไฟล์</span>
+            </div>
+            <div id="saved-pdf-list" class="space-y-2">
+              <div class="text-xs text-slate-400 text-center py-3 bg-white border border-dashed border-slate-200 rounded-lg">
+                ยังไม่มีไฟล์ PDF ที่เพิ่มในเครื่องนี้
+              </div>
+            </div>
+          </div>
+
+          <!-- PDF Upload & Local Save Box -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="file-up" class="w-3.5 h-3.5 text-sky-600"></i> อัปโหลดไฟล์ PDF เพิ่มเติม
+            </h3>
+
+            <div id="custom-bg-controls" class="space-y-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">เลือกไฟล์ PDF (แสดงผลขนาดจริง A4)</label>
+                <input type="file" id="bg-file-input" accept="application/pdf,.pdf" onchange="handleBgUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-600 file:text-white hover:file:bg-sky-700 cursor-pointer" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">ชื่อไฟล์ PDF ที่อัปโหลด</label>
+                <div class="flex gap-2">
+                  <input type="text" id="pdf-template-name" placeholder="เช่น ใบงานบริการลูกค้า A4" class="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  <button type="button" onclick="saveCurrentPdfPermanently()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1 whitespace-nowrap cursor-pointer">
+                    <i data-lucide="hard-drive-download" class="w-3.5 h-3.5"></i> บันทึกในเครื่อง
+                  </button>
+                </div>
+              </div>
+
+              <!-- PDF Page Selector -->
+              <div id="pdf-page-controls" class="hidden flex items-center justify-between bg-white border border-slate-200 rounded-lg p-2">
+                <span class="text-xs font-semibold text-slate-700">เลือกหน้า PDF:</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="changePdfPage(-1)" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-xs font-bold cursor-pointer">-</button>
+                  <span id="pdf-page-indicator" class="text-xs font-mono">1 / 1</span>
+                  <button type="button" onclick="changePdfPage(1)" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-xs font-bold cursor-pointer">+</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+                <div>
+                  <span class="text-xs font-bold text-amber-900 block">โหมดลากและย่อ/ขยายกรอบ (Drag & 8-Way Resize)</span>
+                  <span class="text-[10px] text-amber-700">ลากตรงกลางเพื่อย้าย และลากปุ่ม 8 ทิศทางรอบกรอบเพื่อย่อ/ขยาย</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" id="toggle-adjust-mode" checked onchange="syncAdjustModeToggles(this.checked)" class="sr-only peer" />
+                  <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-600"></div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- RIGHT PANEL: LIVE TRUE-SCALE A4 PREVIEW -->
+    <section id="preview-wrapper" class="flex-1 bg-slate-300/80 overflow-auto p-4 sm:p-6 relative">
+      
+      <!-- Sticky Top Toolbar: Quick PDF Buttons, Global Font Size Quick Controls, True A4 (100%) Button & Zoom Controls -->
+      <div class="no-print sticky top-0 z-30 mb-4 bg-slate-800/95 backdrop-blur text-white px-3 py-1.5 rounded-2xl sm:rounded-full shadow-lg flex flex-wrap items-center justify-center gap-1.5 text-xs w-fit mx-auto max-w-full">
+        <span class="font-medium text-emerald-300 flex items-center gap-1 shrink-0">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i> ไฟล์ PDF:
+        </span>
+        <div id="top-quick-pdf-buttons" class="flex flex-wrap items-center gap-1" role="group" aria-label="ปุ่มเลือกไฟล์ PDF ด่วน"></div>
+        <button type="button" onclick="document.getElementById('bg-file-input').click()" class="bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1 cursor-pointer transition shrink-0" title="อัปโหลดไฟล์ PDF เพิ่มเติม">
+          <i data-lucide="upload" class="w-3 h-3"></i> อัปโหลด PDF
+        </button>
+        <div class="h-3.5 w-px bg-slate-600 hidden sm:block"></div>
+        <!-- Global Font Size Quick Adjust on Top Preview Bar -->
+        <div class="flex items-center gap-1 bg-slate-700/90 border border-slate-500/80 rounded-full px-2 py-0.5 shrink-0" title="ปรับขนาดตัวหนังสือทั้งหมดพร้อมกัน">
+          <i data-lucide="type" class="w-3 h-3 text-sky-300"></i>
+          <button type="button" onclick="stepAllFontSizes(-0.5)" class="hover:text-sky-300 font-bold px-1 cursor-pointer" title="ลดขนาดตัวหนังสือทั้งหมด 0.5pt">-</button>
+          <span id="top-global-font-label" class="font-mono text-[11px] text-sky-200 min-w-[38px] text-center">9pt</span>
+          <button type="button" onclick="stepAllFontSizes(0.5)" class="hover:text-sky-300 font-bold px-1 cursor-pointer" title="เพิ่มขนาดตัวหนังสือทั้งหมด 0.5pt">+</button>
+        </div>
+        <div class="h-3.5 w-px bg-slate-600 hidden sm:block"></div>
+        <button type="button" onclick="changeZoom(-0.1)" class="hover:text-sky-400 p-0.5 cursor-pointer" title="ย่อ"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
+        <span id="zoom-level-label" class="font-mono w-11 text-center">100%</span>
+        <button type="button" onclick="changeZoom(0.1)" class="hover:text-sky-400 p-0.5 cursor-pointer" title="ขยาย"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
+        <button type="button" onclick="setActualA4Zoom()" class="text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-2.5 py-0.5 rounded-full cursor-pointer transition" title="แสดงขนาดจริง A4 (210mm x 297mm / 100%)">
+          ขนาดจริง A4 (100%)
+        </button>
+        <button type="button" onclick="autoFitZoom()" class="text-[11px] bg-slate-700 hover:bg-slate-600 px-2 py-0.5 rounded-full cursor-pointer" title="ย่อ/ขยายให้พอดีความกว้างหน้าจอ">
+          พอดีจอ
+        </button>
+      </div>
+
+      <!-- True-Size Bounding Stage so scrollbars match exact scaled 210mm x 297mm dimensions -->
+      <div id="a4-stage" class="mx-auto relative">
+        <!-- A4 PAPER SHEET (210mm x 297mm) -->
+        <div id="a4-canvas" class="a4-sheet adjust-mode-active">
+          
+          <div id="custom-form-layer" class="w-full h-full relative">
+            
+            <div id="empty-pdf-placeholder" onclick="document.getElementById('bg-file-input').click()" class="form-chrome absolute inset-0 flex flex-col items-center justify-center bg-slate-50/90 border-2 border-dashed border-slate-300 m-6 rounded-2xl cursor-pointer hover:border-sky-400 hover:bg-sky-50/40 transition z-10 text-center p-6">
+              <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center mb-3">
+                <i data-lucide="file-plus-2" class="w-7 h-7"></i>
+              </div>
+              <div class="text-base font-bold text-slate-800">กดปุ่มเลือกไฟล์ PDF ด้านบน หรือคลิกเพื่ออัปโหลดไฟล์ PDF</div>
+              <p class="text-xs text-slate-500 mt-1 max-w-sm">แสดงผลกระดาษและไฟล์ PDF ขนาดจริง A4 (210 × 297 mm) พร้อมระบบลากวางและย่อ/ขยายกรอบ</p>
+            </div>
+
+            <canvas id="pdf-bg-canvas" class="form-chrome hidden block w-full h-full pointer-events-none"></canvas>
+            <div id="draggable-fields-container" class="absolute inset-0"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // TRUE PHYSICAL A4 DIMENSION & DPI CONSTANTS (210mm x 297mm @ 96 CSS DPI)
+    // =========================================================================
+    const A4_WIDTH_MM = 210;
+    const A4_HEIGHT_MM = 297;
+    const MM_TO_PX_96DPI = 96 / 25.4;
+    const A4_WIDTH_PX_96DPI = A4_WIDTH_MM * MM_TO_PX_96DPI;
+    const A4_HEIGHT_PX_96DPI = A4_HEIGHT_MM * MM_TO_PX_96DPI;
+
+    function getActualA4PixelDimensions() {
+      const ruler = document.getElementById('mm-calibration-ruler');
+      let pxPerMm = MM_TO_PX_96DPI;
+      if (ruler) {
+        const rect = ruler.getBoundingClientRect();
+        if (rect && rect.width > 10) {
+          pxPerMm = rect.width / 100;
+        }
+      }
+      return {
+        pxPerMm,
+        widthPx: +(A4_WIDTH_MM * pxPerMm).toFixed(2),
+        heightPx: +(A4_HEIGHT_MM * pxPerMm).toFixed(2)
+      };
+    }
+
+    // =========================================================================
+    // GLOBAL EMBEDDED PDF CATALOG (TRUE A4 MEDIA BOX [0 0 595.28 841.89])
+    // =========================================================================
+    function createCleanBlankA4PdfBase64(titleText = 'A4 Form Template') {
+      const safeTitle = String(titleText).replace(/[()\\]/g, '');
+      const pdfContent = `%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 135 >>
+stream
+0.75 0.75 0.75 RG
+0.75 w
+24 24 547.28 793.89 re
+S
+BT
+/F1 10 Tf
+36 802 Td
+(${safeTitle} - True A4 210x297mm) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000309 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+495
+%%EOF`;
+      return btoa(pdfContent);
+    }
+
+    const GLOBAL_EMBEDDED_PDFS = [
+      {
+        id: 'global_hp_cso_a4',
+        name: 'HP Customer Service Order (HPI-CL-6 Rev 02)',
+        shortLabel: 'HP CSO (HPI-CL-6)',
+        description: 'ฟอร์มใบงานบริการลูกค้า HP ขนาดจริง A4 (210×297 mm)',
+        pdfBase64: createCleanBlankA4PdfBase64('HP Customer Service Order HPI-CL-6 Rev 02'),
+        page: 1
+      },
+      {
+        id: 'global_service_report_a4',
+        name: 'Service Report / Job Sheet (A4)',
+        shortLabel: 'Service Report',
+        description: 'ฟอร์มรายงานการเข้าบริการและซ่อมบำรุงขนาดจริง A4',
+        pdfBase64: createCleanBlankA4PdfBase64('Service Report / Job Sheet'),
+        page: 1
+      },
+      {
+        id: 'global_blank_a4_overlay',
+        name: 'Blank A4 Overlay Sheet (พิมพ์ทับแบบฟอร์มเปล่า)',
+        shortLabel: 'Blank A4',
+        description: 'แผ่นกระดาษ A4 ขนาดจริงสำหรับจัดวางตำแหน่งข้อความหรือพิมพ์ทับฟอร์มกระดาษ',
+        pdfBase64: createCleanBlankA4PdfBase64('Blank A4 Overlay Sheet'),
+        page: 1
+      }
+    ];
+
+    function ensurePdfJsReady() {
+      if (!window.pdfjsLib) {
+        return false;
+      }
+      try {
+        if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+      } catch (e) {
+        // Ignore worker config error
+      }
+      return true;
+    }
+
+    function parseSimplePdfFallback(uint8Bytes) {
+      const latin1 = new TextDecoder('latin1').decode(uint8Bytes);
+      if (!latin1.includes('%PDF-')) {
+        throw new Error('Invalid PDF header');
+      }
+      const typePageMatches = latin1.match(/\/Type\s*\/Page\b(?!s)/g);
+      const countMatch = latin1.match(/\/Type\s*\/Pages\b[\s\S]{0,400}?\/Count\s+(\d+)/);
+      const numPages = Math.max(
+        1,
+        typePageMatches ? typePageMatches.length : 0,
+        countMatch ? parseInt(countMatch[1], 10) : 0
+      );
+
+      let widthMm = A4_WIDTH_MM;
+      let heightMm = A4_HEIGHT_MM;
+      const mediaBoxMatch = latin1.match(/\/MediaBox\s*\[\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s*\]/);
+      if (mediaBoxMatch) {
+        const wPt = Math.abs(parseFloat(mediaBoxMatch[3]) - parseFloat(mediaBoxMatch[1]));
+        const hPt = Math.abs(parseFloat(mediaBoxMatch[4]) - parseFloat(mediaBoxMatch[2]));
+        if (wPt > 10 && hPt > 10) {
+          widthMm = +(wPt * 25.4 / 72).toFixed(2);
+          heightMm = +(hPt * 25.4 / 72).toFixed(2);
+        }
+      }
+
+      return {
+        isFallbackPdf: true,
+        numPages,
+        widthMm,
+        heightMm
+      };
+    }
+
+    async function loadPdfDocumentFromBytes(uint8Bytes) {
+      const copyBytes = new Uint8Array(uint8Bytes);
+      if (copyBytes.byteLength < 5) {
+        throw new Error('File too small to be a valid PDF');
+      }
+
+      if (ensurePdfJsReady()) {
+        try {
+          const loadingTask = pdfjsLib.getDocument({
+            data: new Uint8Array(copyBytes),
+            disableWorker: false,
+            stopAtErrors: false
+          });
+          return await loadingTask.promise;
+        } catch (workerErr) {
+          try {
+            const fallbackTask = pdfjsLib.getDocument({
+              data: new Uint8Array(copyBytes),
+              disableWorker: true,
+              stopAtErrors: false
+            });
+            return await fallbackTask.promise;
+          } catch (noWorkerErr) {
+            console.warn('PDF.js failed, switching to built-in PDF fallback:', noWorkerErr);
+          }
+        }
+      }
+      return parseSimplePdfFallback(copyBytes);
+    }
+
+    const DEFAULT_RAW_TEXT = `Project : GSB
+2612030071
+Cso No : NOTI261200134
+Sub : 2
+Problem Type : Hardware
+Site Name : GSB สาขาถนนจันทน์
+Site Address : 115 ถนนจันทน์ แขวงทุ่งวัดดอน อ.เขตสาทร จ.กรุงเทพฯ 10120
+Customer Name : คุณเมธาพร
+Customer Tel : 098-398-8590
+Product Name : 
+Product Description : HP ProDesk 400 G7
+Serial : 1CZ2390465
+Req. Date : 04/12/2026
+Req. Time : 13:26
+Case Title : IP.46 อาการ Boot หน้าจอไม่ขึ้น ภาพที่จอสั่น
+SLA : 4 Hours
+Solution : 
+
+
+==Part Recommend==
+1) 9DF58AV#AKL   ( CH-SMT-GSB11-ST-260300151 )`;
+
+    let formData = {
+      formNo: '548284',
+      customerName: 'GSB',
+      contactPerson: 'คุณเมธาพร',
+      tel: '098-398-8590',
+      ext: '',
+      fax: '',
+      customerAddress: 'GSB สาขาถนนจันทน์',
+      caseId: '2612030071-2',
+      workOrderId: '',
+      customerId: 'NOTI261200134',
+      receivedDate: '04/12/2026',
+      receivedTime: '13:26',
+      productModel: 'HP ProDesk 400 G7',
+      serialNo: '1CZ2390465',
+      problemDesc: 'IP.46 อาการ Boot หน้าจอไม่ขึ้น ภาพที่จอสั่น',
+      arrivalDT: '',
+      startDT: '',
+      fixedDT: '',
+      finishDT: '',
+      solution: '',
+      jobStatus: 'none',
+      primaryEmail: '',
+      customerSignName: '',
+      customerSignDate: '',
+      engineerSignName: '',
+      engineerSignDate: '',
+      grandTotalLetter: '',
+      customFields: [],
+      laborRows: [
+        { engName: '', engId: '', orderType: '', travelHr: '', serviceHr: '', unitPrice: '', amount: '' },
+        { engName: '', engId: '', orderType: '', travelHr: '', serviceHr: '', unitPrice: '', amount: '' }
+      ],
+      partRows: [
+        { partNo: '9DF58AV#AKL', repairClass: '', failureCode: '', defectSn: '', newSn: '', qty: '1', unitPrice: '', amount: '' },
+        { partNo: '', repairClass: '', failureCode: '', defectSn: '', newSn: '', qty: '', unitPrice: '', amount: '' },
+        { partNo: '', repairClass: '', failureCode: '', defectSn: '', newSn: '', qty: '', unitPrice: '', amount: '' },
+        { partNo: '', repairClass: '', failureCode: '', defectSn: '', newSn: '', qty: '', unitPrice: '', amount: '' }
+      ]
+    };
+
+    const DEFAULT_COORDS = {
+      customerName: { label: 'Customer Name', x: 35, y: 31, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      contactPerson: { label: 'Contact Person', x: 45, y: 38.5, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      tel: { label: 'Tel', x: 18, y: 44.5, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      ext: { label: 'Ext', x: 65, y: 44.5, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      fax: { label: 'Fax', x: 92, y: 44.5, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      customerAddress: { label: 'Address', x: 25, y: 54.5, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      caseId: { label: 'Case ID', x: 112, y: 31.5, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      workOrderId: { label: 'Work Order ID', x: 162, y: 31.5, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      customerId: { label: 'Customer ID', x: 112, y: 46, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      receivedDate: { label: 'Received Date', x: 155, y: 47, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      receivedTime: { label: 'Received Time', x: 188, y: 47, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      productModel: { label: 'Product Model', x: 108, y: 61, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      serialNo: { label: 'Serial No.', x: 162, y: 61, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      problemDesc: { label: 'Problem Description', x: 55, y: 74.5, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      arrivalDT: { label: 'Arrival D/T', x: 10, y: 95, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      startDT: { label: 'Start D/T', x: 59, y: 95, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      fixedDT: { label: 'Fixed D/T', x: 108, y: 95, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      finishDT: { label: 'Finish D/T', x: 157, y: 95, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      solution: { label: 'Solution', x: 12, y: 110, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      primaryEmail: { label: 'Primary Email', x: 132, y: 214, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      customerSignName: { label: 'Customer Sign', x: 35, y: 274, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      customerSignDate: { label: 'Customer Date', x: 42, y: 282, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      engineerSignName: { label: 'Engineer Sign', x: 135, y: 274, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      engineerSignDate: { label: 'Engineer Date', x: 142, y: 282, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' }
+    };
+
+    const SAVED_POSITIONS_STORAGE_KEY = 'hp_cso_saved_positions_list_v1';
+    const ACTIVE_POSITION_ID_KEY = 'hp_cso_active_position_id_v1';
+    const PRINT_SCALE_STORAGE_KEY = 'hp_cso_print_scale_mode_v1';
+    const CUSTOM_FIELDS_STORAGE_KEY = 'hp_cso_custom_fields_v1';
+    const ACTIVE_PDF_SELECTION_KEY = 'hp_cso_active_pdf_selection_v1';
+
+    function normalizeCoordEntry(entry, fallback = {}) {
+      const base = Object.assign(
+        { label: '', x: 20, y: 20, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+        fallback,
+        entry || {}
+      );
+      base.x = Number.isFinite(parseFloat(base.x)) ? parseFloat(base.x) : 20;
+      base.y = Number.isFinite(parseFloat(base.y)) ? parseFloat(base.y) : 20;
+      base.size = Number.isFinite(parseFloat(base.size)) && parseFloat(base.size) > 0 ? parseFloat(base.size) : 9;
+      base.widthMm = Number.isFinite(parseFloat(base.widthMm)) && parseFloat(base.widthMm) > 0 ? parseFloat(base.widthMm) : 0;
+      base.heightMm = Number.isFinite(parseFloat(base.heightMm)) && parseFloat(base.heightMm) > 0 ? parseFloat(base.heightMm) : 0;
+      base.alignX = ['left', 'center', 'right'].includes(base.alignX) ? base.alignX : 'left';
+      base.alignY = ['top', 'center', 'bottom'].includes(base.alignY) ? base.alignY : 'top';
+      return base;
+    }
+
+    function normalizeCoordsObject(coordsObj) {
+      const normalized = {};
+      if (!coordsObj || typeof coordsObj !== 'object') {
+        return JSON.parse(JSON.stringify(DEFAULT_COORDS));
+      }
+      Object.keys(coordsObj).forEach(key => {
+        normalized[key] = normalizeCoordEntry(coordsObj[key], DEFAULT_COORDS[key] || { label: key });
+      });
+      return normalized;
+    }
+
+    function normalizeAllCoords() {
+      Object.keys(customCoords).forEach(key => {
+        customCoords[key] = normalizeCoordEntry(customCoords[key], DEFAULT_COORDS[key] || { label: key });
+      });
+    }
+
+    let customCoords = JSON.parse(JSON.stringify(DEFAULT_COORDS));
+    let savedPositionsList = [];
+    let activePositionId = '';
+    let isAdjustMode = true;
+    let selectedFieldKey = null;
+    let currentZoom = 1.00;
+    let currentPdfDoc = null;
+    let currentPdfPage = 1;
+    let currentPdfDataUrl = '';
+    let activeSavedPdfId = '';
+    let activeGlobalPdfId = '';
+    let currentPrintScaleMode = '1.00';
+
+    // =========================================================================
+    // GLOBAL FONT SIZE CONTROLLER (ALL FIELDS SIMULTANEOUSLY)
+    // =========================================================================
+    function getRepresentativeFontSizePt() {
+      if (selectedFieldKey && customCoords[selectedFieldKey]) {
+        const s = parseFloat(customCoords[selectedFieldKey].size);
+        if (Number.isFinite(s) && s > 0) return s;
+      }
+      const keys = Object.keys(customCoords);
+      if (keys.length > 0) {
+        const s = parseFloat(customCoords[keys[0]].size);
+        if (Number.isFinite(s) && s > 0) return s;
+      }
+      return 9;
+    }
+
+    function syncGlobalFontSizeControls(valuePt) {
+      const num = parseFloat(valuePt);
+      if (!Number.isFinite(num) || num <= 0) return;
+      const clamped = Math.max(5, Math.min(48, +num.toFixed(1)));
+
+      const inputEl = document.getElementById('global-font-size-input');
+      const sliderEl = document.getElementById('global-font-size-slider');
+      const badgeEl = document.getElementById('global-font-size-badge');
+      const topLabelEl = document.getElementById('top-global-font-label');
+
+      if (inputEl && document.activeElement !== inputEl) {
+        inputEl.value = clamped;
+      }
+      if (sliderEl && document.activeElement !== sliderEl) {
+        const sliderClamped = Math.max(parseFloat(sliderEl.min || 6), Math.min(parseFloat(sliderEl.max || 24), clamped));
+        sliderEl.value = sliderClamped;
+      }
+      if (badgeEl) {
+        badgeEl.textContent = `${clamped}pt`;
+      }
+      if (topLabelEl) {
+        topLabelEl.textContent = `${clamped}pt`;
+      }
+    }
+
+    function setAllFontSizesExact(targetPt) {
+      const parsed = parseFloat(targetPt);
+      if (!Number.isFinite(parsed) || parsed <= 0) return;
+      const clampedPt = Math.max(5, Math.min(48, +parsed.toFixed(1)));
+
+      syncAllCustomFieldCoords();
+      Object.keys(customCoords).forEach(key => {
+        const norm = normalizeCoordEntry(customCoords[key], DEFAULT_COORDS[key] || { label: key });
+        norm.size = clampedPt;
+        customCoords[key] = norm;
+      });
+
+      if (selectedFieldKey && customCoords[selectedFieldKey]) {
+        const inspSizeEl = document.getElementById('insp-size');
+        if (inspSizeEl) inspSizeEl.value = clampedPt;
+      }
+
+      syncGlobalFontSizeControls(clampedPt);
+      renderCustomDraggableLayer();
+    }
+
+    function stepAllFontSizes(deltaPt) {
+      const step = parseFloat(deltaPt);
+      if (!Number.isFinite(step) || step === 0) return;
+
+      syncAllCustomFieldCoords();
+      const keys = Object.keys(customCoords);
+      if (!keys.length) return;
+
+      let latestSize = getRepresentativeFontSizePt();
+      keys.forEach(key => {
+        const norm = normalizeCoordEntry(customCoords[key], DEFAULT_COORDS[key] || { label: key });
+        const nextSize = Math.max(5, Math.min(48, +(norm.size + step).toFixed(1)));
+        norm.size = nextSize;
+        customCoords[key] = norm;
+        if (key === selectedFieldKey) {
+          latestSize = nextSize;
+        }
+      });
+
+      if (!selectedFieldKey) {
+        latestSize = customCoords[keys[0]].size;
+      }
+
+      if (selectedFieldKey && customCoords[selectedFieldKey]) {
+        const inspSizeEl = document.getElementById('insp-size');
+        if (inspSizeEl) inspSizeEl.value = customCoords[selectedFieldKey].size;
+      }
+
+      syncGlobalFontSizeControls(latestSize);
+      renderCustomDraggableLayer();
+      showToast(`ปรับขนาดตัวหนังสือทั้งหมดเป็น ${latestSize} pt แล้ว`, 'success');
+    }
+
+    // =========================================================================
+    // UNIVERSAL PDF SELECTION (INSTANT CLICKABLE BUTTONS - NO DROPDOWN)
+    // =========================================================================
+    async function selectPdfById(pdfId) {
+      if (!pdfId) return;
+
+      const globalItem = GLOBAL_EMBEDDED_PDFS.find(item => item.id === pdfId);
+      if (globalItem && globalItem.pdfBase64) {
+        try {
+          const bytes = base64ToUint8Array(globalItem.pdfBase64);
+          currentPdfDataUrl = globalItem.pdfBase64;
+          currentPdfDoc = await loadPdfDocumentFromBytes(bytes);
+          currentPdfPage = Math.min(globalItem.page || 1, currentPdfDoc.numPages);
+          activeGlobalPdfId = globalItem.id;
+          activeSavedPdfId = '';
+          localStorage.setItem(ACTIVE_PDF_SELECTION_KEY, globalItem.id);
+
+          const nameInput = document.getElementById('pdf-template-name');
+          if (nameInput) nameInput.value = globalItem.name;
+
+          const pageControls = document.getElementById('pdf-page-controls');
+          if (pageControls) {
+            pageControls.classList.toggle('hidden', currentPdfDoc.numPages <= 1);
+          }
+
+          await renderPdfPage(currentPdfPage);
+          renderAll();
+          await refreshAllPdfSelectorsUI();
+          showToast(`เลือกไฟล์ PDF "${globalItem.name}" (ขนาดจริง A4) แล้ว`, 'success');
+        } catch (err) {
+          console.error('Failed to open global PDF:', err);
+          showToast('ไม่สามารถเปิดไฟล์ PDF ในระบบได้', 'warning');
+        }
+        return;
+      }
+
+      await loadSavedPdfById(pdfId);
+    }
+
+    async function refreshAllPdfSelectorsUI() {
+      let localList = [];
+      try {
+        localList = await getAllSavedPdfsFromDB();
+      } catch (e) {
+        localList = [];
+      }
+
+      const globalCountEl = document.getElementById('global-pdf-count');
+      if (globalCountEl) {
+        globalCountEl.textContent = `${GLOBAL_EMBEDDED_PDFS.length} ไฟล์`;
+      }
+
+      const globalListEl = document.getElementById('global-pdf-list');
+      if (globalListEl) {
+        globalListEl.innerHTML = GLOBAL_EMBEDDED_PDFS.map(item => {
+          const isSelected = activeGlobalPdfId === item.id;
+          return `
+            <button type="button" onclick="selectPdfById('${escapeHtml(item.id)}')" aria-pressed="${isSelected}" class="w-full text-left p-2.5 rounded-lg border transition cursor-pointer flex items-center justify-between gap-2 ${isSelected ? 'bg-white border-emerald-500 shadow-xs ring-1 ring-emerald-400' : 'bg-white/80 hover:bg-white border-emerald-200'}">
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-slate-900 truncate flex items-center gap-1.5">
+                  <span>${escapeHtml(item.name)}</span>
+                  ${isSelected ? '<span class="text-[9px] bg-emerald-600 text-white px-1.5 py-0.2 rounded-full">กำลังเปิด</span>' : ''}
+                </div>
+                <div class="text-[10px] text-slate-500 truncate">${escapeHtml(item.description || 'ไฟล์ PDF พร้อมใช้งานทุกเครื่อง')}</div>
+              </div>
+              <span class="text-[10px] font-semibold ${isSelected ? 'text-white bg-emerald-600 border-emerald-600' : 'text-emerald-700 bg-emerald-50 border-emerald-200'} border px-2 py-0.5 rounded shrink-0">${isSelected ? 'เปิดอยู่' : 'กดเลือก'}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const currentSelectedId = activeGlobalPdfId || activeSavedPdfId || '';
+
+      // 1) Sidebar instant-click PDF buttons ("เลือกไฟล์ PDF ในระบบ (พร้อมใช้ทุกเครื่องบน Netlify)")
+      const sidebarButtonsEl = document.getElementById('sidebar-global-pdf-buttons');
+      if (sidebarButtonsEl) {
+        const globalBtnsHtml = GLOBAL_EMBEDDED_PDFS.map(item => {
+          const isSelected = item.id === currentSelectedId;
+          return `
+            <button
+              type="button"
+              onclick="selectPdfById('${escapeHtml(item.id)}')"
+              aria-pressed="${isSelected}"
+              class="w-full px-2.5 py-1.5 rounded-lg border text-left text-xs font-semibold flex items-center justify-between gap-2 transition cursor-pointer ${
+                isSelected
+                  ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
+                  : 'bg-white hover:bg-emerald-100/70 text-emerald-950 border-emerald-300'
+              }"
+            >
+              <span class="truncate flex items-center gap-1.5">
+                <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-white' : 'text-emerald-600'}"></i>
+                <span class="truncate">${escapeHtml(item.name)}</span>
+              </span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded shrink-0 ${
+                isSelected ? 'bg-white/20 text-white font-bold' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+              }">${isSelected ? 'ใช้งานอยู่' : 'เลือก'}</span>
+            </button>
+          `;
+        }).join('');
+
+        const localBtnsHtml = localList.length > 0
+          ? `<div class="pt-1 text-[10px] font-bold text-emerald-900/80">ไฟล์ที่เพิ่มในเครื่องนี้:</div>` + localList.map(item => {
+              const isSelected = item.id === currentSelectedId;
+              return `
+                <button
+                  type="button"
+                  onclick="selectPdfById('${escapeHtml(item.id)}')"
+                  aria-pressed="${isSelected}"
+                  class="w-full px-2.5 py-1.5 rounded-lg border text-left text-xs font-semibold flex items-center justify-between gap-2 transition cursor-pointer ${
+                    isSelected
+                      ? 'bg-sky-600 text-white border-sky-700 shadow-xs'
+                      : 'bg-white hover:bg-sky-50 text-slate-800 border-slate-300'
+                  }"
+                >
+                  <span class="truncate">${escapeHtml(item.name)}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded shrink-0 ${
+                    isSelected ? 'bg-white/20 text-white font-bold' : 'bg-slate-100 text-slate-600'
+                  }">${isSelected ? 'ใช้งานอยู่' : 'เลือก'}</span>
+                </button>
+              `;
+            }).join('')
+          : '';
+
+        sidebarButtonsEl.innerHTML = globalBtnsHtml + localBtnsHtml;
+      }
+
+      // 2) Top preview bar instant-click PDF buttons (no dropdown)
+      const topQuickButtonsEl = document.getElementById('top-quick-pdf-buttons');
+      if (topQuickButtonsEl) {
+        const allQuickItems = [
+          ...GLOBAL_EMBEDDED_PDFS.map(g => ({ id: g.id, label: g.shortLabel || g.name })),
+          ...localList.map(l => ({ id: l.id, label: l.name }))
+        ];
+        topQuickButtonsEl.innerHTML = allQuickItems.map(item => {
+          const isSelected = item.id === currentSelectedId;
+          return `
+            <button
+              type="button"
+              onclick="selectPdfById('${escapeHtml(item.id)}')"
+              aria-pressed="${isSelected}"
+              class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition cursor-pointer max-w-[160px] truncate ${
+                isSelected
+                  ? 'bg-emerald-500 text-slate-950 font-bold shadow-xs'
+                  : 'bg-slate-700 hover:bg-slate-600 text-slate-100 border border-slate-500/70'
+              }"
+              title="กดเพื่อเปิด ${escapeHtml(item.label)}"
+            >
+              ${escapeHtml(item.label)}
+            </button>
+          `;
+        }).join('');
+      }
+
+      const countEl = document.getElementById('saved-pdf-count');
+      const listEl = document.getElementById('saved-pdf-list');
+      if (countEl) countEl.textContent = `${localList.length} ไฟล์`;
+
+      if (listEl) {
+        if (!localList.length) {
+          listEl.innerHTML = `
+            <div class="text-xs text-slate-400 text-center py-3 bg-white border border-dashed border-slate-200 rounded-lg">
+              ยังไม่มีไฟล์ PDF ที่เพิ่มในเครื่องนี้ — สามารถกดเลือกไฟล์ PDF ในระบบด้านบนได้ทันที
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = localList.map(item => {
+            const isSelected = item.id === activeSavedPdfId;
+            return `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg border ${isSelected ? 'bg-sky-50 border-sky-400' : 'bg-white border-slate-200'}">
+                <button type="button" onclick="loadSavedPdfById('${escapeHtml(item.id)}')" class="flex-1 text-left min-w-0 cursor-pointer">
+                  <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.name)}</div>
+                  <div class="text-[10px] text-slate-500">หน้าเริ่มต้น: ${item.page || 1} • บันทึกในเครื่องแล้ว</div>
+                </button>
+                <button type="button" onclick="deleteSavedPdf('${escapeHtml(item.id)}')" class="px-2 py-1 rounded text-[11px] font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer" title="ลบไฟล์ที่บันทึกไว้">
+                  ลบ
+                </button>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // CUSTOM USER-DEFINED FIELDS + INSIDE-INPUT CLEAR BUTTONS
+    // =========================================================================
+    function ensureCustomFieldCoord(fieldObj, index = 0) {
+      const coordKey = `custom_${fieldObj.id}`;
+      const fallback = {
+        label: fieldObj.label || `ช่องเพิ่มเติม ${index + 1}`,
+        x: 20,
+        y: Math.min(265, 132 + index * 10),
+        size: getRepresentativeFontSizePt(),
+        widthMm: 0,
+        heightMm: 0,
+        alignX: 'left',
+        alignY: 'top'
+      };
+      if (!customCoords[coordKey]) {
+        customCoords[coordKey] = fallback;
+      } else {
+        customCoords[coordKey] = normalizeCoordEntry(customCoords[coordKey], fallback);
+        customCoords[coordKey].label = fieldObj.label || customCoords[coordKey].label;
+      }
+    }
+
+    function syncAllCustomFieldCoords() {
+      if (!Array.isArray(formData.customFields)) {
+        formData.customFields = [];
+      }
+      const activeKeys = new Set(formData.customFields.map(f => `custom_${f.id}`));
+      Object.keys(customCoords).forEach(key => {
+        if (key.startsWith('custom_') && !activeKeys.has(key)) {
+          delete customCoords[key];
+        }
+      });
+      formData.customFields.forEach((f, idx) => ensureCustomFieldCoord(f, idx));
+    }
+
+    function persistCustomFieldsToStorage() {
+      try {
+        localStorage.setItem(CUSTOM_FIELDS_STORAGE_KEY, JSON.stringify(formData.customFields || []));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function loadCustomFieldsFromStorage() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_FIELDS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        formData.customFields = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        formData.customFields = [];
+      }
+      syncAllCustomFieldCoords();
+    }
+
+    function addCustomField() {
+      const labelInput = document.getElementById('new-custom-field-label');
+      const valInput = document.getElementById('new-custom-field-value');
+      const rawLabel = (labelInput?.value || '').trim();
+      const initialVal = valInput?.value || '';
+
+      if (!rawLabel) {
+        showToast('กรุณาพิมพ์ชื่อหัวข้อของช่องข้อมูลก่อนเพิ่ม', 'warning');
+        if (labelInput) labelInput.focus();
+        return;
+      }
+
+      if (!Array.isArray(formData.customFields)) {
+        formData.customFields = [];
+      }
+
+      const newId = `f_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const newField = {
+        id: newId,
+        label: rawLabel,
+        value: initialVal
+      };
+
+      formData.customFields.push(newField);
+      ensureCustomFieldCoord(newField, formData.customFields.length - 1);
+
+      if (labelInput) labelInput.value = '';
+      if (valInput) valInput.value = '';
+
+      persistCustomFieldsToStorage();
+      renderCustomFieldsUI();
+      renderAll();
+      showToast(`เพิ่มช่อง "${rawLabel}" เรียบร้อยแล้ว`, 'success');
+    }
+
+    function updateCustomFieldValue(fieldId, newVal) {
+      const target = (formData.customFields || []).find(f => f.id === fieldId);
+      if (!target) return;
+      target.value = newVal;
+      persistCustomFieldsToStorage();
+      updateClearButtonVisibilityForId(fieldId, newVal);
+      renderAll();
+    }
+
+    function updateCustomFieldLabel(fieldId, newLabel) {
+      const target = (formData.customFields || []).find(f => f.id === fieldId);
+      if (!target) return;
+      target.label = newLabel;
+      const coordKey = `custom_${fieldId}`;
+      if (customCoords[coordKey]) {
+        customCoords[coordKey].label = newLabel.trim() || 'ช่องเพิ่มเติม';
+      }
+      persistCustomFieldsToStorage();
+      renderAll();
+    }
+
+    function clearCustomFieldValue(fieldId) {
+      const target = (formData.customFields || []).find(f => f.id === fieldId);
+      if (!target) return;
+      target.value = '';
+      persistCustomFieldsToStorage();
+      renderCustomFieldsUI();
+      renderAll();
+      showToast(`ล้างข้อความในช่อง "${target.label || 'ช่องเพิ่มเติม'}" แล้ว`, 'info');
+    }
+
+    function deleteCustomField(fieldId) {
+      const idx = (formData.customFields || []).findIndex(f => f.id === fieldId);
+      if (idx === -1) return;
+      const removed = formData.customFields[idx];
+      formData.customFields.splice(idx, 1);
+
+      const coordKey = `custom_${fieldId}`;
+      if (customCoords[coordKey]) {
+        delete customCoords[coordKey];
+      }
+      if (selectedFieldKey === coordKey) {
+        selectedFieldKey = null;
+      }
+
+      persistCustomFieldsToStorage();
+      renderCustomFieldsUI();
+      renderAll();
+      showToast(`ลบช่อง "${removed.label || 'ช่องเพิ่มเติม'}" ออกจากฟอร์มแล้ว`, 'info');
+    }
+
+    function renderCustomFieldsUI() {
+      const listEl = document.getElementById('custom-fields-list');
+      const countEl = document.getElementById('custom-fields-count');
+      const fields = formData.customFields || [];
+
+      if (countEl) {
+        countEl.textContent = `${fields.length} ช่อง`;
+      }
+      if (!listEl) return;
+
+      if (!fields.length) {
+        listEl.innerHTML = `
+          <div class="text-xs text-slate-400 text-center py-3 bg-white border border-dashed border-slate-200 rounded-lg">
+            ยังไม่มีช่องข้อมูลที่สร้างเอง — พิมพ์ชื่อหัวข้อด้านบนแล้วกด "เพิ่มช่อง"
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = fields.map((field, index) => {
+        const hasVal = !!(field.value && String(field.value).length > 0);
+        return `
+          <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1.5 shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-1 min-w-0">
+                <span class="text-[10px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded shrink-0">#${index + 1}</span>
+                <input
+                  type="text"
+                  value="${escapeHtml(field.label || '')}"
+                  oninput="updateCustomFieldLabel('${escapeHtml(field.id)}', this.value)"
+                  placeholder="ชื่อหัวข้อช่อง"
+                  class="flex-1 min-w-0 text-[11px] font-bold text-slate-700 bg-transparent border-b border-transparent focus:border-sky-400 focus:bg-slate-50 px-1 py-0.5 outline-none rounded"
+                  title="แก้ไขชื่อหัวข้อช่อง"
+                />
+              </div>
+              <button
+                type="button"
+                onclick="deleteCustomField('${escapeHtml(field.id)}')"
+                class="text-[10px] font-semibold text-rose-600 hover:text-white hover:bg-rose-600 border border-rose-200 px-2 py-0.5 rounded transition cursor-pointer shrink-0"
+                title="ลบช่องข้อมูลนี้"
+              >
+                ลบช่อง
+              </button>
+            </div>
+
+            <div class="relative flex items-center">
+              <input
+                type="text"
+                data-custom-input-id="${escapeHtml(field.id)}"
+                value="${escapeHtml(field.value || '')}"
+                oninput="updateCustomFieldValue('${escapeHtml(field.id)}', this.value)"
+                placeholder="กรอกข้อมูลในช่องนี้..."
+                style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;"
+                class="w-full rounded-lg border border-slate-300 bg-slate-50/70 focus:bg-white pl-2.5 pr-7 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none"
+              />
+              <button
+                type="button"
+                data-clear-btn-for="${escapeHtml(field.id)}"
+                onclick="clearCustomFieldValue('${escapeHtml(field.id)}')"
+                class="clear-field-btn ${hasVal ? '' : 'hidden'} absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition cursor-pointer"
+                title="ลบข้อความในช่องนี้"
+                aria-label="ลบข้อความในช่องนี้"
+              >
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    function updateClearButtonVisibilityForId(targetId, val) {
+      const hasVal = !!(val && String(val).length > 0);
+      document.querySelectorAll(`[data-clear-btn-for="${targetId}"]`).forEach(btn => {
+        btn.classList.toggle('hidden', !hasVal);
+      });
+    }
+
+    function clearStandardFieldValue(fieldName) {
+      if (!Object.prototype.hasOwnProperty.call(formData, fieldName)) return;
+      formData[fieldName] = '';
+
+      document.querySelectorAll(`.form-sync[data-field="${fieldName}"]`).forEach(el => {
+        el.value = '';
+      });
+
+      updateClearButtonVisibilityForId(fieldName, '');
+      renderAll();
+
+      const labelText = DEFAULT_COORDS[fieldName]?.label || fieldName;
+      showToast(`ล้างข้อความในช่อง "${labelText}" แล้ว`, 'info');
+    }
+
+    function enhanceStandardInputsWithClearButton() {
+      const seenFields = new Set();
+      document.querySelectorAll('.form-sync').forEach(el => {
+        const fieldName = el.dataset.field;
+        if (!fieldName || seenFields.has(fieldName)) return;
+        seenFields.add(fieldName);
+
+        const isTextarea = el.tagName.toLowerCase() === 'textarea';
+        const wrapper = document.createElement('div');
+        wrapper.className = 'relative flex items-center';
+
+        const parent = el.parentNode;
+        if (!parent) return;
+
+        el.classList.add('pr-7');
+        parent.insertBefore(wrapper, el);
+        wrapper.appendChild(el);
+
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.dataset.clearBtnFor = fieldName;
+        clearBtn.title = 'ลบข้อความในช่องนี้';
+        clearBtn.setAttribute('aria-label', 'ลบข้อความในช่องนี้');
+        clearBtn.className = `clear-field-btn ${el.value ? '' : 'hidden'} absolute right-1.5 ${isTextarea ? 'top-2' : 'top-1/2 -translate-y-1/2'} w-5 h-5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition cursor-pointer z-10`;
+        clearBtn.innerHTML = `<i data-lucide="x" class="w-3.5 h-3.5"></i>`;
+        clearBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          clearStandardFieldValue(fieldName);
+          el.focus();
+        });
+
+        wrapper.appendChild(clearBtn);
+
+        const syncClearVisibility = () => {
+          updateClearButtonVisibilityForId(fieldName, el.value);
+        };
+        el.addEventListener('input', syncClearVisibility);
+        el.addEventListener('change', syncClearVisibility);
+      });
+    }
+
+    function syncAllClearButtonsVisibility() {
+      document.querySelectorAll('.form-sync').forEach(el => {
+        const fieldName = el.dataset.field;
+        if (fieldName) {
+          updateClearButtonVisibilityForId(fieldName, el.value);
+        }
+      });
+      (formData.customFields || []).forEach(f => {
+        updateClearButtonVisibilityForId(f.id, f.value);
+      });
+    }
+
+    function resolvePrintScaleValue(mode) {
+      if (mode === 'fit_printable') return 0.94;
+      if (mode === 'fit') return 0.95;
+      const numeric = parseFloat(mode);
+      if (Number.isFinite(numeric) && numeric >= 0.5 && numeric <= 1.2) {
+        return numeric;
+      }
+      return 1.00;
+    }
+
+    function applyPrintScale(mode) {
+      currentPrintScaleMode = mode || '1.00';
+      const numericScale = resolvePrintScaleValue(currentPrintScaleMode);
+      document.documentElement.style.setProperty('--print-scale', String(numericScale));
+      document.documentElement.style.setProperty('--print-offset-x', '0mm');
+      document.documentElement.style.setProperty('--print-offset-y', '0mm');
+
+      const selectEl = document.getElementById('print-scale-select');
+      if (selectEl && selectEl.value !== currentPrintScaleMode) {
+        selectEl.value = currentPrintScaleMode;
+      }
+
+      const badgeEl = document.getElementById('print-scale-badge');
+      if (badgeEl) {
+        badgeEl.textContent = currentPrintScaleMode === 'fit_printable'
+          ? `Fit (${Math.round(numericScale * 100)}%)`
+          : `${Math.round(numericScale * 100)}%`;
+      }
+
+      try {
+        localStorage.setItem(PRINT_SCALE_STORAGE_KEY, currentPrintScaleMode);
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function handlePrintScaleChange(mode) {
+      applyPrintScale(mode);
+      const pct = Math.round(resolvePrintScaleValue(mode) * 100);
+      if (mode === 'fit_printable') {
+        showToast(`ตั้งค่า Fit to Printable Area (${pct}%) และจัดกึ่งกลางหน้า A4 แล้ว`, 'info');
+      } else if (mode === '1.00') {
+        showToast(`ตั้งค่าพิมพ์ขนาดจริง A4 (${pct}%) และจัดกึ่งกลางหน้า A4 แล้ว`, 'info');
+      } else {
+        showToast(`ตั้งค่า Scale การพิมพ์เป็น ${pct}% และจัดกึ่งกลางหน้า A4 แล้ว`, 'info');
+      }
+    }
+
+    function setPrintScaleMode(mode) {
+      handlePrintScaleChange(mode);
+    }
+
+    function loadSavedPositionsFromStorage() {
+      try {
+        const raw = localStorage.getItem(SAVED_POSITIONS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        savedPositionsList = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        savedPositionsList = [];
+      }
+      activePositionId = localStorage.getItem(ACTIVE_POSITION_ID_KEY) || '';
+    }
+
+    function persistSavedPositionsToStorage() {
+      localStorage.setItem(SAVED_POSITIONS_STORAGE_KEY, JSON.stringify(savedPositionsList));
+      if (activePositionId) {
+        localStorage.setItem(ACTIVE_POSITION_ID_KEY, activePositionId);
+      } else {
+        localStorage.removeItem(ACTIVE_POSITION_ID_KEY);
+      }
+    }
+
+    function renderSavedPositionsUI() {
+      const countEl = document.getElementById('saved-positions-count');
+      const listEl = document.getElementById('saved-positions-list');
+      if (countEl) {
+        countEl.textContent = `${savedPositionsList.length} ชุด`;
+      }
+      if (!listEl) return;
+
+      if (!savedPositionsList.length) {
+        listEl.innerHTML = `
+          <div class="text-[11px] text-slate-400 text-center py-2.5 border border-dashed border-slate-200 rounded-lg">
+            ยังไม่มีตำแหน่งที่บันทึกไว้ — พิมพ์ชื่อแล้วกด "บันทึกเพิ่ม" หรือกด Import ไฟล์ JSON
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = savedPositionsList.map(item => {
+        const isActive = item.id === activePositionId;
+        const fieldCount = item.coords ? Object.keys(item.coords).length : 0;
+        const updatedLabel = item.updatedAt
+          ? new Date(item.updatedAt).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })
+          : '';
+        return `
+          <div onclick="applySavedPosition('${escapeHtml(item.id)}')" title="กดเพื่อใช้งานตำแหน่งนี้ทันที" class="flex items-center justify-between gap-2 p-2 rounded-lg border transition cursor-pointer ${isActive ? 'bg-sky-50 border-sky-400 ring-1 ring-sky-300' : 'bg-slate-50 hover:bg-sky-50/60 border-slate-200 hover:border-sky-300'}">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-slate-800 truncate flex items-center gap-1.5">
+                <span>${escapeHtml(item.name)}</span>
+                ${isActive ? '<span class="text-[9px] bg-sky-600 text-white px-1.5 py-0.2 rounded-full font-semibold">กำลังใช้</span>' : '<span class="text-[9px] text-sky-700 bg-sky-100/80 px-1.5 py-0.2 rounded-full font-medium">กดเพื่อใช้</span>'}
+              </div>
+              <div class="text-[10px] text-slate-500">${fieldCount} ตำแหน่ง${updatedLabel ? ` • ${updatedLabel}` : ''}</div>
+            </div>
+            <div onclick="event.stopPropagation()" class="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onclick="updateSavedPosition('${escapeHtml(item.id)}')"
+                class="px-2 py-1 rounded bg-white hover:bg-amber-600 hover:text-white text-amber-700 border border-amber-200 text-[11px] font-semibold cursor-pointer transition"
+              >
+                อัปเดต
+              </button>
+              <button
+                type="button"
+                onclick="deleteSavedPosition('${escapeHtml(item.id)}')"
+                class="px-2 py-1 rounded bg-white hover:bg-rose-600 hover:text-white text-rose-600 border border-rose-200 text-[11px] font-semibold cursor-pointer transition"
+              >
+                ลบ
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addNamedPositionPreset() {
+      const nameInput = document.getElementById('position-preset-name');
+      const rawName = (nameInput?.value || '').trim();
+      const presetName = rawName || `ตำแหน่งที่บันทึก #${savedPositionsList.length + 1}`;
+      const snapshot = JSON.parse(JSON.stringify(customCoords));
+      const customFieldsSnapshot = JSON.parse(JSON.stringify(formData.customFields || []));
+
+      const existingIdx = savedPositionsList.findIndex(
+        item => item.name.toLowerCase() === presetName.toLowerCase()
+      );
+
+      if (existingIdx >= 0) {
+        savedPositionsList[existingIdx] = {
+          ...savedPositionsList[existingIdx],
+          name: presetName,
+          coords: snapshot,
+          customFields: customFieldsSnapshot,
+          updatedAt: Date.now()
+        };
+        activePositionId = savedPositionsList[existingIdx].id;
+        showToast(`อัปเดตตำแหน่ง "${presetName}" และช่องเพิ่มเติมเรียบร้อยแล้ว`, 'success');
+      } else {
+        const newId = `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        savedPositionsList.unshift({
+          id: newId,
+          name: presetName,
+          coords: snapshot,
+          customFields: customFieldsSnapshot,
+          updatedAt: Date.now()
+        });
+        activePositionId = newId;
+        showToast(`บันทึกตำแหน่ง "${presetName}" และช่องเพิ่มเติมเรียบร้อยแล้ว`, 'success');
+      }
+
+      localStorage.setItem('hp_cso_layout_preset_v3', JSON.stringify(snapshot));
+      if (nameInput) nameInput.value = '';
+      persistSavedPositionsToStorage();
+      renderSavedPositionsUI();
+    }
+
+    function applySavedPosition(id) {
+      const found = savedPositionsList.find(item => item.id === id);
+      if (!found || !found.coords) {
+        showToast('ไม่พบชุดตำแหน่งที่เลือก', 'warning');
+        return;
+      }
+      customCoords = JSON.parse(JSON.stringify(found.coords));
+      if (Array.isArray(found.customFields)) {
+        formData.customFields = JSON.parse(JSON.stringify(found.customFields));
+        persistCustomFieldsToStorage();
+        renderCustomFieldsUI();
+      }
+      syncAllCustomFieldCoords();
+      activePositionId = found.id;
+      localStorage.setItem('hp_cso_layout_preset_v3', JSON.stringify(customCoords));
+      persistSavedPositionsToStorage();
+
+      if (selectedFieldKey && customCoords[selectedFieldKey]) {
+        selectFieldForInspector(selectedFieldKey);
+      }
+      syncGlobalFontSizeControls(getRepresentativeFontSizePt());
+      renderCustomDraggableLayer();
+      renderSavedPositionsUI();
+      showToast(`ใช้งานตำแหน่ง "${found.name}" แล้ว`, 'success');
+    }
+
+    function updateSavedPosition(id) {
+      const idx = savedPositionsList.findIndex(item => item.id === id);
+      if (idx === -1) {
+        showToast('ไม่พบชุดตำแหน่งที่ต้องการอัปเดต', 'warning');
+        return;
+      }
+      const snapshot = JSON.parse(JSON.stringify(customCoords));
+      const customFieldsSnapshot = JSON.parse(JSON.stringify(formData.customFields || []));
+      savedPositionsList[idx] = {
+        ...savedPositionsList[idx],
+        coords: snapshot,
+        customFields: customFieldsSnapshot,
+        updatedAt: Date.now()
+      };
+      activePositionId = savedPositionsList[idx].id;
+      localStorage.setItem('hp_cso_layout_preset_v3', JSON.stringify(snapshot));
+      persistSavedPositionsToStorage();
+      renderSavedPositionsUI();
+      showToast(`อัปเดตตำแหน่ง "${savedPositionsList[idx].name}" และช่องเพิ่มเติมเรียบร้อยแล้ว`, 'success');
+    }
+
+    function deleteSavedPosition(id) {
+      const target = savedPositionsList.find(item => item.id === id);
+      savedPositionsList = savedPositionsList.filter(item => item.id !== id);
+      if (activePositionId === id) {
+        activePositionId = '';
+      }
+      persistSavedPositionsToStorage();
+      renderSavedPositionsUI();
+      showToast(`ลบตำแหน่ง${target ? ` "${target.name}"` : ''} แล้ว`, 'info');
+    }
+
+    const PDF_DB_NAME = 'PdfFormStorageDB';
+    const PDF_STORE_NAME = 'savedPdfs';
+
+    function openPdfDatabase() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB not supported'));
+          return;
+        }
+        const request = indexedDB.open(PDF_DB_NAME, 1);
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(PDF_STORE_NAME)) {
+            db.createObjectStore(PDF_STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        request.onsuccess = (event) => resolve(event.target.result);
+        request.onerror = (event) => reject(event.target.error);
+      });
+    }
+
+    async function getAllSavedPdfsFromDB() {
+      const db = await openPdfDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(PDF_STORE_NAME, 'readonly');
+        const store = tx.objectStore(PDF_STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function savePdfRecordToDB(record) {
+      const db = await openPdfDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(PDF_STORE_NAME, 'readwrite');
+        const store = tx.objectStore(PDF_STORE_NAME);
+        const req = store.put(record);
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deletePdfRecordFromDB(id) {
+      const db = await openPdfDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(PDF_STORE_NAME, 'readwrite');
+        const store = tx.objectStore(PDF_STORE_NAME);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function arrayBufferToBase64(buffer) {
+      let binary = '';
+      const bytes = new Uint8Array(buffer);
+      const len = bytes.byteLength;
+      for (let i = 0; i < len; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function base64ToUint8Array(base64) {
+      const binary = atob(base64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    async function refreshSavedPdfUI() {
+      await refreshAllPdfSelectorsUI();
+    }
+
+    async function saveCurrentPdfPermanently() {
+      if (!currentPdfDataUrl) {
+        showToast('กรุณาอัปโหลดไฟล์ PDF ก่อนกดบันทึกในเครื่อง', 'warning');
+        return;
+      }
+      const nameInput = document.getElementById('pdf-template-name');
+      const customName = (nameInput?.value || '').trim() || `PDF_A4_${new Date().toLocaleDateString('th-TH')}`;
+      const recordId = activeSavedPdfId || `pdf_${Date.now()}`;
+
+      try {
+        await savePdfRecordToDB({
+          id: recordId,
+          name: customName,
+          pdfBase64: currentPdfDataUrl,
+          page: currentPdfPage || 1,
+          coords: JSON.parse(JSON.stringify(customCoords)),
+          customFields: JSON.parse(JSON.stringify(formData.customFields || [])),
+          updatedAt: Date.now()
+        });
+        activeSavedPdfId = recordId;
+        activeGlobalPdfId = '';
+        localStorage.setItem(ACTIVE_PDF_SELECTION_KEY, recordId);
+        await refreshSavedPdfUI();
+        showToast(`บันทึกไฟล์ PDF "${customName}" ในเครื่องนี้เรียบร้อยแล้ว`, 'success');
+      } catch (err) {
+        showToast('ไม่สามารถบันทึกไฟล์ PDF ในเครื่องได้', 'warning');
+      }
+    }
+
+    async function loadSavedPdfById(id) {
+      if (!id) return;
+      try {
+        const list = await getAllSavedPdfsFromDB();
+        const found = list.find(item => item.id === id);
+        if (!found || !found.pdfBase64) return;
+
+        const bytes = base64ToUint8Array(found.pdfBase64);
+        currentPdfDataUrl = found.pdfBase64;
+        currentPdfDoc = await loadPdfDocumentFromBytes(bytes);
+        currentPdfPage = Math.min(found.page || 1, currentPdfDoc.numPages);
+        activeSavedPdfId = found.id;
+        activeGlobalPdfId = '';
+        localStorage.setItem(ACTIVE_PDF_SELECTION_KEY, found.id);
+
+        if (found.coords) {
+          customCoords = JSON.parse(JSON.stringify(found.coords));
+          syncAllCustomFieldCoords();
+        }
+        const nameInput = document.getElementById('pdf-template-name');
+        if (nameInput) nameInput.value = found.name;
+
+        const pageControls = document.getElementById('pdf-page-controls');
+        if (pageControls) {
+          pageControls.classList.toggle('hidden', currentPdfDoc.numPages <= 1);
+        }
+
+        await renderPdfPage(currentPdfPage);
+        renderAll();
+        await refreshSavedPdfUI();
+        showToast(`เปิดใช้งานไฟล์ PDF "${found.name}" (ขนาดจริง A4)`, 'success');
+      } catch (err) {
+        console.error('loadSavedPdfById error:', err);
+        showToast('ไม่สามารถเปิดไฟล์ PDF ที่บันทึกไว้ได้', 'warning');
+      }
+    }
+
+    async function deleteSavedPdf(id) {
+      try {
+        await deletePdfRecordFromDB(id);
+        if (activeSavedPdfId === id) {
+          activeSavedPdfId = '';
+          await selectPdfById(GLOBAL_EMBEDDED_PDFS[0].id);
+        }
+        await refreshSavedPdfUI();
+        showToast('ลบไฟล์ PDF ที่บันทึกในเครื่องเรียบร้อยแล้ว', 'info');
+      } catch (err) {
+        showToast('ไม่สามารถลบไฟล์ PDF ได้', 'warning');
+      }
+    }
+
+    // Render PDF page at true A4 dimensions (210mm x 297mm) preserving exact PDF aspect ratio
+    async function renderPdfPage(pageNum) {
+      if (!currentPdfDoc) return;
+      const pdfCanvas = document.getElementById('pdf-bg-canvas');
+      const placeholder = document.getElementById('empty-pdf-placeholder');
+      if (!pdfCanvas) return;
+
+      const { widthPx: targetA4WidthPx, heightPx: targetA4HeightPx } = getActualA4PixelDimensions();
+      const renderSupersample = 2.0;
+
+      if (currentPdfDoc.isFallbackPdf) {
+        pdfCanvas.width = Math.round(targetA4WidthPx * renderSupersample);
+        pdfCanvas.height = Math.round(targetA4HeightPx * renderSupersample);
+        pdfCanvas.style.width = `${A4_WIDTH_MM}mm`;
+        pdfCanvas.style.height = `${A4_HEIGHT_MM}mm`;
+
+        const ctx = pdfCanvas.getContext('2d');
+        ctx.save();
+        ctx.scale(renderSupersample, renderSupersample);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, targetA4WidthPx, targetA4HeightPx);
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(12, 12, targetA4WidthPx - 24, targetA4HeightPx - 24);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 18px Sarabun, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('โหลดไฟล์ PDF สำเร็จ (โหมดแสดงผลขนาดจริง A4 210×297mm)', targetA4WidthPx / 2, 110);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '13px Sarabun, sans-serif';
+        ctx.fillText(`หน้า ${pageNum} จาก ${currentPdfDoc.numPages} • ขนาดต้นฉบับ ${currentPdfDoc.widthMm} × ${currentPdfDoc.heightMm} mm`, targetA4WidthPx / 2, 138);
+        ctx.restore();
+
+        pdfCanvas.classList.remove('hidden');
+        if (placeholder) placeholder.classList.add('hidden');
+        const indicator = document.getElementById('pdf-page-indicator');
+        if (indicator) indicator.textContent = `${pageNum} / ${currentPdfDoc.numPages}`;
+        return;
+      }
+
+      try {
+        const page = await currentPdfDoc.getPage(pageNum);
+        const baseViewport = page.getViewport({ scale: 1.0 });
+
+        const scaleToA4Fit = Math.min(
+          targetA4WidthPx / baseViewport.width,
+          targetA4HeightPx / baseViewport.height
+        );
+        const displayWidthPx = baseViewport.width * scaleToA4Fit;
+        const displayHeightPx = baseViewport.height * scaleToA4Fit;
+
+        const renderViewport = page.getViewport({ scale: scaleToA4Fit * renderSupersample });
+        pdfCanvas.width = Math.round(renderViewport.width);
+        pdfCanvas.height = Math.round(renderViewport.height);
+
+        const displayWidthMm = (displayWidthPx / targetA4WidthPx) * A4_WIDTH_MM;
+        const displayHeightMm = (displayHeightPx / targetA4HeightPx) * A4_HEIGHT_MM;
+        const offsetLeftMm = Math.max(0, (A4_WIDTH_MM - displayWidthMm) / 2);
+        const offsetTopMm = Math.max(0, (A4_HEIGHT_MM - displayHeightMm) / 2);
+
+        pdfCanvas.style.position = 'absolute';
+        pdfCanvas.style.left = `${offsetLeftMm.toFixed(2)}mm`;
+        pdfCanvas.style.top = `${offsetTopMm.toFixed(2)}mm`;
+        pdfCanvas.style.width = `${displayWidthMm.toFixed(2)}mm`;
+        pdfCanvas.style.height = `${displayHeightMm.toFixed(2)}mm`;
+
+        const ctx = pdfCanvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, pdfCanvas.width, pdfCanvas.height);
+        await page.render({ canvasContext: ctx, viewport: renderViewport }).promise;
+      } catch (renderErr) {
+        console.warn('PDF page render fallback triggered:', renderErr);
+        pdfCanvas.width = Math.round(targetA4WidthPx * renderSupersample);
+        pdfCanvas.height = Math.round(targetA4HeightPx * renderSupersample);
+        pdfCanvas.style.position = 'static';
+        pdfCanvas.style.width = `${A4_WIDTH_MM}mm`;
+        pdfCanvas.style.height = `${A4_HEIGHT_MM}mm`;
+
+        const ctx = pdfCanvas.getContext('2d');
+        ctx.save();
+        ctx.scale(renderSupersample, renderSupersample);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, targetA4WidthPx, targetA4HeightPx);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 16px Sarabun, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`หน้า ${pageNum} ของไฟล์ PDF (ขนาดจริง A4) พร้อมใช้งาน`, targetA4WidthPx / 2, 120);
+        ctx.restore();
+      }
+
+      pdfCanvas.classList.remove('hidden');
+      if (placeholder) placeholder.classList.add('hidden');
+
+      const indicator = document.getElementById('pdf-page-indicator');
+      if (indicator) indicator.textContent = `${pageNum} / ${currentPdfDoc.numPages}`;
+    }
+
+    async function changePdfPage(delta) {
+      if (!currentPdfDoc) return;
+      const next = currentPdfPage + delta;
+      if (next >= 1 && next <= currentPdfDoc.numPages) {
+        currentPdfPage = next;
+        await renderPdfPage(currentPdfPage);
+      }
+    }
+
+    async function handleBgUpload(event) {
+      const inputEl = event?.target;
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+
+      const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+      if (!isPdf) {
+        showToast('กรุณาเลือกเฉพาะไฟล์ PDF (.pdf)', 'warning');
+        if (inputEl) inputEl.value = '';
+        return;
+      }
+
+      const pageControls = document.getElementById('pdf-page-controls');
+      const nameInput = document.getElementById('pdf-template-name');
+
+      try {
+        const arrayBuffer = await new Promise((resolve, reject) => {
+          if (typeof file.arrayBuffer === 'function') {
+            file.arrayBuffer().then(resolve).catch(reject);
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(reader.error || new Error('FileReader error'));
+          reader.readAsArrayBuffer(file);
+        });
+
+        const rawBytes = new Uint8Array(arrayBuffer);
+        if (!rawBytes.length) {
+          throw new Error('Empty PDF file');
+        }
+
+        const base64Str = arrayBufferToBase64(rawBytes.buffer);
+        const pdfDoc = await loadPdfDocumentFromBytes(rawBytes);
+
+        currentPdfDataUrl = base64Str;
+        currentPdfDoc = pdfDoc;
+        currentPdfPage = 1;
+        activeSavedPdfId = '';
+        activeGlobalPdfId = '';
+
+        const cleanTitle = file.name.replace(/\.pdf$/i, '').trim() || 'PDF Document';
+        if (nameInput) {
+          nameInput.value = cleanTitle;
+        }
+
+        await renderPdfPage(currentPdfPage);
+        renderAll();
+
+        if (pageControls) {
+          if (currentPdfDoc.numPages > 1) {
+            pageControls.classList.remove('hidden');
+          } else {
+            pageControls.classList.add('hidden');
+          }
+        }
+
+        const recordId = `pdf_${Date.now()}`;
+        try {
+          await savePdfRecordToDB({
+            id: recordId,
+            name: cleanTitle,
+            pdfBase64: currentPdfDataUrl,
+            page: 1,
+            coords: JSON.parse(JSON.stringify(customCoords)),
+            customFields: JSON.parse(JSON.stringify(formData.customFields || [])),
+            updatedAt: Date.now()
+          });
+          activeSavedPdfId = recordId;
+          localStorage.setItem(ACTIVE_PDF_SELECTION_KEY, recordId);
+          await refreshSavedPdfUI();
+        } catch (dbErr) {
+          console.warn('IndexedDB save failed, keeping PDF in current session:', dbErr);
+        }
+
+        showToast('อัปโหลดไฟล์ PDF และแสดงผลขนาดจริง A4 สำเร็จแล้ว', 'success');
+      } catch (err) {
+        console.error('PDF upload error:', err);
+        showToast('ไม่สามารถอ่านไฟล์ PDF ได้ กรุณาตรวจสอบว่าไฟล์เป็น PDF ที่ถูกต้อง', 'warning');
+      } finally {
+        if (inputEl) inputEl.value = '';
+      }
+    }
+
+    function normalizeCustomFieldsFromCoords(coordsObj, explicitCustomFields) {
+      if (Array.isArray(explicitCustomFields)) {
+        return explicitCustomFields
+          .filter(f => f && typeof f === 'object')
+          .map((f, idx) => ({
+            id: f.id ? String(f.id) : `f_imported_${Date.now()}_${idx}`,
+            label: (f.label || `ช่องเพิ่มเติม ${idx + 1}`).toString(),
+            value: f.value !== undefined && f.value !== null ? String(f.value) : ''
+          }));
+      }
+
+      const derived = [];
+      if (coordsObj && typeof coordsObj === 'object') {
+        Object.keys(coordsObj).forEach((key, idx) => {
+          if (!key.startsWith('custom_')) return;
+          const rawId = key.replace(/^custom_/, '') || `imported_${idx}`;
+          const entry = coordsObj[key] || {};
+          derived.push({
+            id: rawId,
+            label: (entry.label || `ช่องเพิ่มเติม ${idx + 1}`).toString(),
+            value: entry.value !== undefined && entry.value !== null ? String(entry.value) : ''
+          });
+        });
+      }
+      return derived;
+    }
+
+    // =========================================================================
+    // EXPORT & IMPORT SAVED POSITIONS (JSON)
+    // =========================================================================
+    function triggerJsonDownload(payloadObj, fileBaseName) {
+      try {
+        const jsonString = JSON.stringify(payloadObj, null, 2);
+        const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        link.href = url;
+        link.download = `${fileBaseName}_${dateStamp}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return true;
+      } catch (err) {
+        console.error('JSON download failed:', err);
+        return false;
+      }
+    }
+
+    function exportSavedPositionsJson() {
+      const currentCustomFields = JSON.parse(JSON.stringify(formData.customFields || []));
+      const payload = {
+        app: 'HP_CSO_POSITIONS',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        activePositionId: activePositionId || '',
+        currentCoords: normalizeCoordsObject(customCoords),
+        currentCustomFields,
+        customFields: currentCustomFields,
+        positions: (savedPositionsList || []).map(item => ({
+          id: item.id || `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          name: item.name || 'ตำแหน่งที่บันทึกไว้',
+          coords: normalizeCoordsObject(item.coords),
+          customFields: Array.isArray(item.customFields)
+            ? JSON.parse(JSON.stringify(item.customFields))
+            : currentCustomFields,
+          updatedAt: item.updatedAt || Date.now()
+        }))
+      };
+
+      const ok = triggerJsonDownload(payload, 'saved_positions_presets');
+      if (ok) {
+        showToast(`ส่งออกตำแหน่งที่บันทึกไว้ (${payload.positions.length} ชุด) และช่องเพิ่มเติม (${currentCustomFields.length} ช่อง) เป็นไฟล์ JSON แล้ว`, 'success');
+      } else {
+        showToast('ไม่สามารถส่งออกไฟล์ JSON ได้', 'warning');
+      }
+    }
+
+    function exportCurrentCoordsOnlyJson() {
+      const currentCustomFields = JSON.parse(JSON.stringify(formData.customFields || []));
+      const payload = {
+        app: 'HP_CSO_CURRENT_COORDS',
+        version: 2,
+        coords: normalizeCoordsObject(customCoords),
+        customFields: currentCustomFields
+      };
+
+      const ok = triggerJsonDownload(payload, 'current_field_positions');
+      if (ok) {
+        showToast(`ส่งออกตำแหน่งปัจจุบันและช่องเพิ่มเติม (${currentCustomFields.length} ช่อง) เป็นไฟล์ JSON เรียบร้อยแล้ว`, 'success');
+      } else {
+        showToast('ไม่สามารถส่งออกไฟล์ JSON ได้', 'warning');
+      }
+    }
+
+    async function handleImportPositionsFile(event) {
+      const inputEl = event?.target;
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+
+      try {
+        const text = await new Promise((resolve, reject) => {
+          if (typeof file.text === 'function') {
+            file.text().then(resolve).catch(reject);
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(reader.error || new Error('Failed to read JSON file'));
+          reader.readAsText(file, 'utf-8');
+        });
+
+        const parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== 'object') {
+          throw new Error('Invalid JSON structure');
+        }
+
+        let importedCount = 0;
+        let importedCustomFields = null;
+
+        if (Array.isArray(parsed.positions)) {
+          parsed.positions.forEach((rawItem, idx) => {
+            if (!rawItem || typeof rawItem !== 'object' || !rawItem.coords) return;
+            const presetName = (rawItem.name || `ตำแหน่งที่นำเข้า #${idx + 1}`).toString().trim();
+            const normCoords = normalizeCoordsObject(rawItem.coords);
+            const itemCustomFields = normalizeCustomFieldsFromCoords(
+              rawItem.coords,
+              Array.isArray(rawItem.customFields) ? rawItem.customFields : undefined
+            );
+
+            const existingIdx = savedPositionsList.findIndex(
+              existing => existing.name.toLowerCase() === presetName.toLowerCase()
+            );
+
+            if (existingIdx >= 0) {
+              savedPositionsList[existingIdx] = {
+                ...savedPositionsList[existingIdx],
+                name: presetName,
+                coords: normCoords,
+                customFields: itemCustomFields,
+                updatedAt: rawItem.updatedAt || Date.now()
+              };
+            } else {
+              savedPositionsList.unshift({
+                id: rawItem.id || `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                name: presetName,
+                coords: normCoords,
+                customFields: itemCustomFields,
+                updatedAt: rawItem.updatedAt || Date.now()
+              });
+            }
+            importedCount++;
+          });
+
+          if (Array.isArray(parsed.currentCustomFields)) {
+            importedCustomFields = normalizeCustomFieldsFromCoords(parsed.currentCoords, parsed.currentCustomFields);
+          } else if (Array.isArray(parsed.customFields)) {
+            importedCustomFields = normalizeCustomFieldsFromCoords(parsed.currentCoords, parsed.customFields);
+          }
+
+          if (parsed.currentCoords && typeof parsed.currentCoords === 'object') {
+            customCoords = normalizeCoordsObject(parsed.currentCoords);
+            if (!importedCustomFields) {
+              importedCustomFields = normalizeCustomFieldsFromCoords(parsed.currentCoords, undefined);
+            }
+            syncAllCustomFieldCoords();
+            localStorage.setItem('hp_cso_layout_preset_v3', JSON.stringify(customCoords));
+          } else if (savedPositionsList.length > 0) {
+            customCoords = JSON.parse(JSON.stringify(savedPositionsList[0].coords));
+            activePositionId = savedPositionsList[0].id;
+            if (!importedCustomFields && Array.isArray(savedPositionsList[0].customFields)) {
+              importedCustomFields = JSON.parse(JSON.stringify(savedPositionsList[0].customFields));
+            }
+            syncAllCustomFieldCoords();
+            localStorage.setItem('hp_cso_layout_preset_v3', JSON.stringify(customCoords));
+          }
+        } else if (Array.isArray(parsed)) {
+          parsed.forEach((rawItem, idx) => {
+            if (!rawItem || typeof rawItem !== 'object' || !rawItem.coords) return;
+            const presetName = (rawItem.name || `ตำแหน่งที่นำเข้า #${idx + 1}`).toString().trim();
+            const normCoords = normalizeCoordsObject(rawItem.coords);
+            const itemCustomFields = normalizeCustomFieldsFromCoords(
+              rawItem.coords,
+              Array.isArray(rawItem.customFields) ? rawItem.customFields : undefined
+            );
+            const existingIdx = savedPositionsList.findIndex(
+              existing => existing.name.toLowerCase() === presetName.toLowerCase()
+            );
+            if (existingIdx >= 0) {
+              savedPositionsList[existingIdx] = {
+                ...savedPositionsList[existingIdx],
+                name: presetName,
+                coords: normCoords,
+                customFields: itemCustomFields,
+                updatedAt: Date.now()
+              };
+            } else {
+              savedPositionsList.unshift({
+                id: `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                name: presetName,
+                coords: normCoords,
+                customFields: itemCustomFields,
+                updatedAt: Date.now()
+              });
+            }
+            importedCount++;
+          });
+          if (savedPositionsList.length > 0) {
+            customCoords = JSON.parse(JSON.stringify(savedPositionsList[0].coords));
+            activePositionId = savedPositionsList[0].id;
+            if (Array.isArray(savedPositionsList[0].customFields)) {
+              importedCustomFields = JSON.parse(JSON.stringify(savedPositionsList[0].customFields));
+            }
+            syncAllCustomFieldCoords();
+            localStorage.setItem('hp_cso_layout_preset_v3', JSON.stringify(customCoords));
+          }
+        } else if (parsed.coords && typeof parsed.coords === 'object') {
+          const presetName = (parsed.name || file.name.replace(/\.json$/i, '') || 'ตำแหน่งที่นำเข้า').trim();
+          const normCoords = normalizeCoordsObject(parsed.coords);
+          const itemCustomFields = normalizeCustomFieldsFromCoords(
+            parsed.coords,
+            Array.isArray(parsed.customFields) ? parsed.customFields : undefined
+          );
+          const existingIdx = savedPositionsList.findIndex(
+            existing => existing.name.toLowerCase() === presetName.toLowerCase()
+          );
+          const newId = existingIdx >= 0 ? savedPositionsList[existingIdx].id : `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          const entryObj = {
+            id: newId,
+            name: presetName,
+            coords: normCoords,
+            customFields: itemCustomFields,
+            updatedAt: Date.now()
+          };
+          if (existingIdx >= 0) {
+            savedPositionsList[existingIdx] = entryObj;
+          } else {
+            savedPositionsList.unshift(entryObj);
+          }
+          activePositionId = newId;
+          customCoords = JSON.parse(JSON.stringify(normCoords));
+          importedCustomFields = itemCustomFields;
+          syncAllCustomFieldCoords();
+          localStorage.setItem('hp_cso_layout_preset_v3', JSON.stringify(customCoords));
+          importedCount = 1;
+        } else {
+          const normCoords = normalizeCoordsObject(parsed);
+          const itemCustomFields = normalizeCustomFieldsFromCoords(parsed, undefined);
+          const presetName = (file.name.replace(/\.json$/i, '') || 'ตำแหน่งที่นำเข้า').trim();
+          const newId = `pos_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          savedPositionsList.unshift({
+            id: newId,
+            name: presetName,
+            coords: normCoords,
+            customFields: itemCustomFields,
+            updatedAt: Date.now()
+          });
+          activePositionId = newId;
+          customCoords = JSON.parse(JSON.stringify(normCoords));
+          importedCustomFields = itemCustomFields;
+          syncAllCustomFieldCoords();
+          localStorage.setItem('hp_cso_layout_preset_v3', JSON.stringify(customCoords));
+          importedCount = 1;
+        }
+
+        if (importedCount === 0) {
+          throw new Error('No valid position presets found in JSON');
+        }
+
+        if (Array.isArray(importedCustomFields)) {
+          formData.customFields = importedCustomFields;
+          syncAllCustomFieldCoords();
+          persistCustomFieldsToStorage();
+          renderCustomFieldsUI();
+        }
+
+        persistSavedPositionsToStorage();
+        renderSavedPositionsUI();
+        if (selectedFieldKey && customCoords[selectedFieldKey]) {
+          selectFieldForInspector(selectedFieldKey);
+        }
+        syncGlobalFontSizeControls(getRepresentativeFontSizePt());
+        renderCustomDraggableLayer();
+        showToast(`นำเข้าตำแหน่งสำเร็จ (${importedCount} ชุด) พร้อมช่องเพิ่มเติมเรียบร้อยแล้ว`, 'success');
+      } catch (err) {
+        console.error('Import positions JSON error:', err);
+        showToast('ไฟล์ JSON ไม่ถูกต้องหรือไม่ใช่ไฟล์ตำแหน่งที่ส่งออกไว้', 'warning');
+      } finally {
+        if (inputEl) inputEl.value = '';
+      }
+    }
+
+    function switchTab(tabKey) {
+      ['form', 'layout'].forEach(key => {
+        const pane = document.getElementById(`tab-${key}`);
+        const btn = document.getElementById(`tab-btn-${key}`);
+        if (pane) {
+          pane.classList.toggle('hidden', key !== tabKey);
+        }
+        if (btn) {
+          if (key === tabKey) {
+            btn.className = 'tab-btn px-3 py-2 rounded-t-lg border-t border-x border-slate-200 bg-white text-sky-700 flex items-center gap-1.5 whitespace-nowrap';
+          } else {
+            btn.className = 'tab-btn px-3 py-2 rounded-t-lg text-slate-600 hover:text-slate-900 flex items-center gap-1.5 whitespace-nowrap';
+          }
+        }
+      });
+    }
+
+    function syncAdjustModeToggles(enabled) {
+      const t1 = document.getElementById('toggle-adjust-mode-form');
+      const t2 = document.getElementById('toggle-adjust-mode');
+      if (t1 && t1.checked !== enabled) t1.checked = enabled;
+      if (t2 && t2.checked !== enabled) t2.checked = enabled;
+      toggleAdjustMode(enabled);
+    }
+
+    function toggleAdjustMode(enabled) {
+      isAdjustMode = enabled;
+      const canvas = document.getElementById('a4-canvas');
+      if (enabled) {
+        canvas.classList.add('adjust-mode-active');
+        showToast('เปิดโหมดลากและย่อ/ขยายกรอบ 8 ทิศทางแล้ว', 'info');
+      } else {
+        canvas.classList.remove('adjust-mode-active');
+      }
+      renderAll();
+    }
+
+    function getFieldValueForOverlay(key) {
+      if (key.startsWith('custom_')) {
+        const fieldId = key.replace(/^custom_/, '');
+        const found = (formData.customFields || []).find(f => f.id === fieldId);
+        return found ? (found.value || '') : '';
+      }
+      return formData[key] || '';
+    }
+
+    function renderCustomDraggableLayer() {
+      const container = document.getElementById('draggable-fields-container');
+      if (!container) return;
+
+      syncAllCustomFieldCoords();
+
+      container.innerHTML = Object.keys(customCoords).map(key => {
+        const cfg = normalizeCoordEntry(customCoords[key], DEFAULT_COORDS[key] || { label: key });
+        customCoords[key] = cfg;
+        const val = getFieldValueForOverlay(key);
+        const trimmedVal = val ? String(val).trim() : '';
+        const isEmpty = !trimmedVal;
+        if (isEmpty && !isAdjustMode) return '';
+
+        const displayVal = isEmpty ? `[${cfg.label}]` : trimmedVal;
+        const isSelected = selectedFieldKey === key ? 'selected-field' : '';
+        const emptyHintClass = isEmpty ? 'empty-field-hint opacity-35 text-sky-900 italic' : 'text-black';
+
+        const hasWidth = cfg.widthMm > 0;
+        const hasHeight = cfg.heightMm > 0;
+        const hasBox = hasWidth || hasHeight;
+
+        const textAlignCss = cfg.alignX === 'center' ? 'center' : (cfg.alignX === 'right' ? 'right' : 'left');
+        const justifyContentCss = cfg.alignX === 'center' ? 'center' : (cfg.alignX === 'right' ? 'flex-end' : 'flex-start');
+        const alignItemsCss = cfg.alignY === 'center' ? 'center' : (cfg.alignY === 'bottom' ? 'flex-end' : 'flex-start');
+
+        const boxStyleParts = [
+          `left: ${cfg.x}mm`,
+          `top: ${cfg.y}mm`,
+          `font-size: ${cfg.size}pt`,
+          `font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif`,
+          `text-align: ${textAlignCss}`
+        ];
+        if (hasWidth) {
+          boxStyleParts.push(`width: ${cfg.widthMm}mm`);
+        }
+        if (hasHeight) {
+          boxStyleParts.push(`height: ${cfg.heightMm}mm`);
+        }
+        if (hasBox) {
+          boxStyleParts.push('display: flex');
+          boxStyleParts.push(`justify-content: ${justifyContentCss}`);
+          boxStyleParts.push(`align-items: ${alignItemsCss}`);
+          boxStyleParts.push('box-sizing: border-box');
+        }
+
+        const handlesHtml = `
+          <span class="resize-handle handle-nw" data-resize-dir="nw" title="ย่อ/ขยายมุมบนซ้าย"></span>
+          <span class="resize-handle handle-n"  data-resize-dir="n"  title="ย่อ/ขยายขอบบน"></span>
+          <span class="resize-handle handle-ne" data-resize-dir="ne" title="ย่อ/ขยายมุมบนขวา"></span>
+          <span class="resize-handle handle-e"  data-resize-dir="e"  title="ย่อ/ขยายขอบขวา"></span>
+          <span class="resize-handle handle-se" data-resize-dir="se" title="ย่อ/ขยายมุมล่างขวา"></span>
+          <span class="resize-handle handle-s"  data-resize-dir="s"  title="ย่อ/ขยายขอบล่าง"></span>
+          <span class="resize-handle handle-sw" data-resize-dir="sw" title="ย่อ/ขยายมุมล่างซ้าย"></span>
+          <span class="resize-handle handle-w"  data-resize-dir="w"  title="ย่อ/ขยายขอบซ้าย"></span>
+        `;
+
+        return `
+          <div
+            data-coord-key="${key}"
+            style="${boxStyleParts.join('; ')};"
+            class="draggable-field font-medium ${emptyHintClass} ${isSelected} ${hasBox ? 'has-box-frame' : ''}"
+            title="${escapeHtml(cfg.label)} (${cfg.alignX}/${cfg.alignY}) — ลากย้าย หรือลากขอบ/มุมเพื่อย่อขยาย"
+          ><span class="field-text-span">${escapeHtml(displayVal)}</span>${handlesHtml}</div>
+        `;
+      }).join('');
+
+      attachDragAndResizeHandlers();
+    }
+
+    function syncInspectorInputsFromKey(key) {
+      const cfg = customCoords[key];
+      if (!cfg) return;
+      const xEl = document.getElementById('insp-x');
+      const yEl = document.getElementById('insp-y');
+      const sizeEl = document.getElementById('insp-size');
+      const wEl = document.getElementById('insp-width');
+      const hEl = document.getElementById('insp-height');
+      if (xEl) xEl.value = cfg.x;
+      if (yEl) yEl.value = cfg.y;
+      if (sizeEl) sizeEl.value = cfg.size;
+      if (wEl) wEl.value = cfg.widthMm > 0 ? cfg.widthMm : '';
+      if (hEl) hEl.value = cfg.heightMm > 0 ? cfg.heightMm : '';
+      syncAlignmentInspectorButtons(cfg.alignX, cfg.alignY);
+    }
+
+    function applyBoxStyleToDomElement(el, cfg) {
+      const hasWidth = cfg.widthMm > 0;
+      const hasHeight = cfg.heightMm > 0;
+      const hasBox = hasWidth || hasHeight;
+
+      const textAlignCss = cfg.alignX === 'center' ? 'center' : (cfg.alignX === 'right' ? 'right' : 'left');
+      const justifyContentCss = cfg.alignX === 'center' ? 'center' : (cfg.alignX === 'right' ? 'flex-end' : 'flex-start');
+      const alignItemsCss = cfg.alignY === 'center' ? 'center' : (cfg.alignY === 'bottom' ? 'flex-end' : 'flex-start');
+
+      el.style.left = `${cfg.x}mm`;
+      el.style.top = `${cfg.y}mm`;
+      el.style.textAlign = textAlignCss;
+      el.style.width = hasWidth ? `${cfg.widthMm}mm` : '';
+      el.style.height = hasHeight ? `${cfg.heightMm}mm` : '';
+      el.style.display = hasBox ? 'flex' : '';
+      el.style.justifyContent = hasBox ? justifyContentCss : '';
+      el.style.alignItems = hasBox ? alignItemsCss : '';
+      el.style.boxSizing = hasBox ? 'border-box' : '';
+      el.classList.toggle('has-box-frame', hasBox);
+    }
+
+    function attachDragAndResizeHandlers() {
+      const fields = document.querySelectorAll('.draggable-field');
+      const a4El = document.getElementById('a4-canvas');
+
+      fields.forEach(el => {
+        const handles = el.querySelectorAll('.resize-handle');
+        handles.forEach(handle => {
+          handle.addEventListener('mousedown', (e) => {
+            if (!isAdjustMode) return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            const dir = handle.dataset.resizeDir || 'se';
+            const key = el.dataset.coordKey;
+            if (!key || !customCoords[key]) return;
+
+            selectFieldForInspector(key);
+
+            const rect = a4El.getBoundingClientRect();
+            const pxPerMmX = rect.width / A4_WIDTH_MM;
+            const pxPerMmY = rect.height / A4_HEIGHT_MM;
+
+            const boxRect = el.getBoundingClientRect();
+            const initialWidthMm = Math.max(8, +(boxRect.width / pxPerMmX).toFixed(1));
+            const initialHeightMm = Math.max(6, +(boxRect.height / pxPerMmY).toFixed(1));
+
+            const cfg = customCoords[key];
+            const startX = e.clientX;
+            const startY = e.clientY;
+            const origX = cfg.x;
+            const origY = cfg.y;
+            const origW = cfg.widthMm > 0 ? cfg.widthMm : initialWidthMm;
+            const origH = cfg.heightMm > 0 ? cfg.heightMm : initialHeightMm;
+
+            const onMouseMove = (moveEvt) => {
+              const dxMm = (moveEvt.clientX - startX) / pxPerMmX;
+              const dyMm = (moveEvt.clientY - startY) / pxPerMmY;
+
+              let nextX = origX;
+              let nextY = origY;
+              let nextW = origW;
+              let nextH = origH;
+
+              const affectsLeft = dir.includes('w');
+              const affectsRight = dir.includes('e');
+              const affectsTop = dir.includes('n');
+              const affectsBottom = dir.includes('s');
+
+              if (affectsRight) {
+                nextW = Math.max(8, Math.min(A4_WIDTH_MM - origX, +(origW + dxMm).toFixed(1)));
+              }
+              if (affectsLeft) {
+                const maxShiftLeft = origW - 8;
+                const clampedDx = Math.max(-origX, Math.min(maxShiftLeft, dxMm));
+                nextX = +(origX + clampedDx).toFixed(1);
+                nextW = +(origW - clampedDx).toFixed(1);
+              }
+              if (affectsBottom) {
+                nextH = Math.max(5, Math.min(A4_HEIGHT_MM - origY, +(origH + dyMm).toFixed(1)));
+              }
+              if (affectsTop) {
+                const maxShiftTop = origH - 5;
+                const clampedDy = Math.max(-origY, Math.min(maxShiftTop, dyMm));
+                nextY = +(origY + clampedDy).toFixed(1);
+                nextH = +(origH - clampedDy).toFixed(1);
+              }
+
+              cfg.x = nextX;
+              cfg.y = nextY;
+              if (affectsLeft || affectsRight) {
+                cfg.widthMm = nextW;
+              }
+              if (affectsTop || affectsBottom) {
+                cfg.heightMm = nextH;
+              }
+
+              applyBoxStyleToDomElement(el, cfg);
+              syncInspectorInputsFromKey(key);
+            };
+
+            const onMouseUp = () => {
+              window.removeEventListener('mousemove', onMouseMove);
+              window.removeEventListener('mouseup', onMouseUp);
+            };
+
+            window.addEventListener('mousemove', onMouseMove);
+            window.addEventListener('mouseup', onMouseUp);
+          });
+        });
+
+        el.addEventListener('mousedown', (e) => {
+          if (!isAdjustMode) return;
+          if (e.target && e.target.classList && e.target.classList.contains('resize-handle')) return;
+          e.preventDefault();
+          const key = el.dataset.coordKey;
+          selectFieldForInspector(key);
+
+          const rect = a4El.getBoundingClientRect();
+          const pxPerMmX = rect.width / A4_WIDTH_MM;
+          const pxPerMmY = rect.height / A4_HEIGHT_MM;
+
+          const startX = e.clientX;
+          const startY = e.clientY;
+          const origX = customCoords[key].x;
+          const origY = customCoords[key].y;
+
+          const onMouseMove = (moveEvt) => {
+            const dxMm = (moveEvt.clientX - startX) / pxPerMmX;
+            const dyMm = (moveEvt.clientY - startY) / pxPerMmY;
+            const newX = Math.max(0, Math.min(200, +(origX + dxMm).toFixed(1)));
+            const newY = Math.max(0, Math.min(290, +(origY + dyMm).toFixed(1)));
+
+            customCoords[key].x = newX;
+            customCoords[key].y = newY;
+            el.style.left = `${newX}mm`;
+            el.style.top = `${newY}mm`;
+
+            document.getElementById('insp-x').value = newX;
+            document.getElementById('insp-y').value = newY;
+          };
+
+          const onMouseUp = () => {
+            window.removeEventListener('mousemove', onMouseMove);
+            window.removeEventListener('mouseup', onMouseUp);
+          };
+
+          window.addEventListener('mousemove', onMouseMove);
+          window.addEventListener('mouseup', onMouseUp);
+        });
+      });
+    }
+
+    function selectFieldForInspector(key) {
+      const prevSelected = selectedFieldKey;
+      selectedFieldKey = key;
+      document.querySelectorAll('.draggable-field').forEach(el => {
+        el.classList.toggle('selected-field', el.dataset.coordKey === key);
+      });
+      const cfg = customCoords[key];
+      if (cfg) {
+        const norm = normalizeCoordEntry(cfg, DEFAULT_COORDS[key] || { label: key });
+        customCoords[key] = norm;
+        document.getElementById('insp-field-name').textContent = norm.label;
+        syncInspectorInputsFromKey(key);
+        syncGlobalFontSizeControls(norm.size);
+        if (prevSelected !== key) {
+          renderCustomDraggableLayer();
+        }
+      }
+    }
+
+    function syncAlignmentInspectorButtons(alignX = 'left', alignY = 'top') {
+      document.querySelectorAll('.insp-align-x').forEach(btn => {
+        const active = btn.dataset.alignX === alignX;
+        btn.className = `insp-align-x py-1 rounded border text-[10px] font-semibold cursor-pointer ${
+          active
+            ? 'bg-sky-600 text-white border-sky-600'
+            : 'border-slate-300 text-slate-700 hover:bg-sky-50'
+        }`;
+      });
+      document.querySelectorAll('.insp-align-y').forEach(btn => {
+        const active = btn.dataset.alignY === alignY;
+        btn.className = `insp-align-y py-1 rounded border text-[10px] font-semibold cursor-pointer ${
+          active
+            ? 'bg-sky-600 text-white border-sky-600'
+            : 'border-slate-300 text-slate-700 hover:bg-sky-50'
+        }`;
+      });
+    }
+
+    function updateSelectedCoord(prop, val) {
+      if (!selectedFieldKey || !customCoords[selectedFieldKey]) return;
+      const norm = normalizeCoordEntry(customCoords[selectedFieldKey], DEFAULT_COORDS[selectedFieldKey] || { label: selectedFieldKey });
+      if (prop === 'alignX' || prop === 'alignY') {
+        norm[prop] = val;
+      } else {
+        const num = parseFloat(val);
+        if (prop === 'widthMm' || prop === 'heightMm') {
+          norm[prop] = Number.isFinite(num) && num > 0 ? +num.toFixed(1) : 0;
+        } else {
+          norm[prop] = Number.isFinite(num) ? +num.toFixed(1) : 0;
+        }
+      }
+      customCoords[selectedFieldKey] = norm;
+      if (prop === 'size') {
+        syncGlobalFontSizeControls(norm.size);
+      }
+      syncAlignmentInspectorButtons(norm.alignX, norm.alignY);
+      renderCustomDraggableLayer();
+    }
+
+    function fitSelectedFieldToText() {
+      if (!selectedFieldKey || !customCoords[selectedFieldKey]) {
+        showToast('กรุณาคลิกเลือกช่องข้อความบนใบงานก่อน', 'warning');
+        return;
+      }
+
+      const norm = normalizeCoordEntry(customCoords[selectedFieldKey], DEFAULT_COORDS[selectedFieldKey] || { label: selectedFieldKey });
+      const a4El = document.getElementById('a4-canvas');
+      const fieldEl = document.querySelector(`.draggable-field[data-coord-key="${selectedFieldKey}"]`);
+      const textSpan = fieldEl ? fieldEl.querySelector('.field-text-span') : null;
+
+      if (!a4El || !fieldEl || !textSpan) {
+        norm.widthMm = 0;
+        norm.heightMm = 0;
+        customCoords[selectedFieldKey] = norm;
+        renderCustomDraggableLayer();
+        syncInspectorInputsFromKey(selectedFieldKey);
+        showToast('ปรับกรอบให้พอดีกับข้อความแล้ว', 'success');
+        return;
+      }
+
+      const a4Rect = a4El.getBoundingClientRect();
+      if (!a4Rect.width || !a4Rect.height) return;
+
+      const pxPerMmX = a4Rect.width / A4_WIDTH_MM;
+      const pxPerMmY = a4Rect.height / A4_HEIGHT_MM;
+
+      const prevWidth = fieldEl.style.width;
+      const prevHeight = fieldEl.style.height;
+      const prevDisplay = fieldEl.style.display;
+      fieldEl.style.width = 'auto';
+      fieldEl.style.height = 'auto';
+      fieldEl.style.display = 'inline-block';
+
+      const spanRect = textSpan.getBoundingClientRect();
+      const computed = window.getComputedStyle(fieldEl);
+      const padX = (parseFloat(computed.paddingLeft) || 0) + (parseFloat(computed.paddingRight) || 0) + 4;
+      const padY = (parseFloat(computed.paddingTop) || 0) + (parseFloat(computed.paddingBottom) || 0) + 2;
+
+      const measuredWidthMm = Math.max(6, Math.min(A4_WIDTH_MM - norm.x, +((spanRect.width + padX) / pxPerMmX).toFixed(1)));
+      const measuredHeightMm = Math.max(4, Math.min(A4_HEIGHT_MM - norm.y, +((spanRect.height + padY) / pxPerMmY).toFixed(1)));
+
+      fieldEl.style.width = prevWidth;
+      fieldEl.style.height = prevHeight;
+      fieldEl.style.display = prevDisplay;
+
+      norm.widthMm = measuredWidthMm;
+      norm.heightMm = measuredHeightMm;
+      customCoords[selectedFieldKey] = norm;
+
+      renderCustomDraggableLayer();
+      syncInspectorInputsFromKey(selectedFieldKey);
+      showToast(`จัดกรอบให้พอดีกับข้อความ (${measuredWidthMm} x ${measuredHeightMm} mm) แล้ว`, 'success');
+    }
+
+    function centerSelectedFieldInBox() {
+      if (!selectedFieldKey || !customCoords[selectedFieldKey]) {
+        showToast('กรุณาคลิกเลือกช่องข้อความบนใบงานก่อน', 'warning');
+        return;
+      }
+      const norm = normalizeCoordEntry(customCoords[selectedFieldKey], DEFAULT_COORDS[selectedFieldKey] || { label: selectedFieldKey });
+      norm.alignX = 'center';
+      norm.alignY = 'center';
+      if (!norm.widthMm || norm.widthMm <= 0) norm.widthMm = 40;
+      if (!norm.heightMm || norm.heightMm <= 0) norm.heightMm = 12;
+      customCoords[selectedFieldKey] = norm;
+
+      const wEl = document.getElementById('insp-width');
+      const hEl = document.getElementById('insp-height');
+      if (wEl) wEl.value = norm.widthMm;
+      if (hEl) hEl.value = norm.heightMm;
+      syncAlignmentInspectorButtons(norm.alignX, norm.alignY);
+      renderCustomDraggableLayer();
+      showToast(`ตั้งค่าให้อยู่กึ่งกลางกรอบ (${norm.widthMm} x ${norm.heightMm} mm) แล้ว`, 'success');
+    }
+
+    // =========================================================================
+    // CORE RENDERING, PARSING & UI HELPERS
+    // =========================================================================
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colorMap = {
+        success: 'bg-emerald-900/95 border-emerald-500/60 text-emerald-100',
+        warning: 'bg-amber-900/95 border-amber-500/60 text-amber-100',
+        info: 'bg-slate-800/95 border-sky-500/50 text-slate-100'
+      };
+      const toast = document.createElement('div');
+      toast.className = `px-3.5 py-2.5 rounded-xl border shadow-xl text-xs font-medium flex items-center gap-2 transition-all duration-300 ${colorMap[type] || colorMap.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    function updateJobStatus(val) {
+      formData.jobStatus = val || 'none';
+      renderAll();
+    }
+
+    function initFormListeners() {
+      document.querySelectorAll('.form-sync').forEach(input => {
+        const field = input.dataset.field;
+        if (!field) return;
+        const handler = (e) => {
+          formData[field] = e.target.value;
+          renderAll();
+        };
+        input.addEventListener('input', handler);
+        input.addEventListener('change', handler);
+      });
+    }
+
+    function syncInputsFromState() {
+      document.querySelectorAll('.form-sync').forEach(input => {
+        const field = input.dataset.field;
+        if (field && formData[field] !== undefined) {
+          input.value = formData[field];
+        }
+      });
+      syncAllClearButtonsVisibility();
+    }
+
+    function parseRawText() {
+      const rawEl = document.getElementById('raw-text-input');
+      const raw = rawEl ? rawEl.value : '';
+      if (!raw.trim()) {
+        showToast('กรุณาวางข้อความก่อนกดดึงข้อมูล', 'warning');
+        return;
+      }
+
+      const useFullAddr = !!document.getElementById('opt-full-address')?.checked;
+      const lines = raw.split(/\r?\n/).map(l => l.trim());
+      let siteName = '';
+      let siteAddress = '';
+      let parsedCaseId = '';
+      let parsedSub = '';
+      let inSolution = false;
+      let inParts = false;
+      const partsFound = [];
+
+      // Intentionally do not auto-populate formData.solution so the Solution box stays blank for manual entry
+      for (const line of lines) {
+        if (/^==\s*Part Recommend\s*==/i.test(line)) {
+          inSolution = false;
+          inParts = true;
+          continue;
+        }
+        if (inParts) {
+          if (!line) continue;
+          const m = line.match(/^(?:\d+[\)\.]\s*)?([A-Za-z0-9#\-_]+)(?:\s*\(\s*([^)]+)\s*\))?/);
+          if (m) {
+            partsFound.push({
+              partNo: m[1].trim(),
+              repairClass: '',
+              failureCode: '',
+              defectSn: '',
+              newSn: '',
+              qty: '1',
+              unitPrice: '',
+              amount: ''
+            });
+          }
+          continue;
+        }
+        if (/^Solution\s*:/i.test(line)) {
+          inSolution = true;
+          continue;
+        }
+        if (inSolution) {
+          continue;
+        }
+
+        const kv = line.match(/^([^:]+?)\s*:\s*(.*)$/);
+        if (kv) {
+          const k = kv[1].trim().toLowerCase();
+          const v = kv[2].trim();
+          if (k === 'project') formData.customerName = v;
+          else if (k === 'cso no' || k === 'cso') formData.customerId = v;
+          else if (k === 'sub') parsedSub = v;
+          else if (k === 'site name') siteName = v;
+          else if (k === 'site address') siteAddress = v;
+          else if (k === 'customer name' || k === 'contact person') formData.contactPerson = v;
+          else if (k === 'customer tel' || k === 'tel') formData.tel = v;
+          else if (k === 'product description' || k === 'product model' || k === 'model') {
+            if (v) formData.productModel = v;
+          } else if (k === 'product name' && v && !formData.productModel) {
+            formData.productModel = v;
+          } else if (k === 'serial' || k === 'serial no') formData.serialNo = v;
+          else if (k === 'req. date' || k === 'received date') formData.receivedDate = v;
+          else if (k === 'req. time' || k === 'received time') formData.receivedTime = v;
+          else if (k === 'case title' || k === 'problem' || k === 'problem description') formData.problemDesc = v;
+          else if (k === 'case id') parsedCaseId = v;
+          else if (k === 'work order' || k === 'work order id') formData.workOrderId = v;
+        } else if (/^\d{8,12}$/.test(line) && !parsedCaseId) {
+          parsedCaseId = line;
+        }
+      }
+
+      if (parsedCaseId || parsedSub) {
+        const cleanCaseId = parsedCaseId.replace(/\s*-\s*$/, '');
+        const cleanSub = parsedSub.replace(/^\s*-\s*/, '');
+        if (cleanCaseId && cleanSub) {
+          formData.caseId = `${cleanCaseId}-${cleanSub}`;
+        } else {
+          formData.caseId = cleanCaseId || cleanSub;
+        }
+      }
+
+      if (siteName || siteAddress) {
+        formData.customerAddress = useFullAddr
+          ? [siteName, siteAddress].filter(Boolean).join(' - ')
+          : (siteName || siteAddress);
+      }
+      if (partsFound.length > 0) {
+        while (partsFound.length < 4) {
+          partsFound.push({ partNo: '', repairClass: '', failureCode: '', defectSn: '', newSn: '', qty: '', unitPrice: '', amount: '' });
+        }
+        formData.partRows = partsFound.slice(0, 4);
+      }
+
+      syncInputsFromState();
+      renderAll();
+      showToast('ดึงข้อมูลลงใบงานเรียบร้อยแล้ว (ช่อง Solution เว้นว่างไว้กรอกเอง)', 'success');
+    }
+
+    function renderAll() {
+      renderCustomDraggableLayer();
+    }
+
+    function saveLayoutPreset() {
+      try {
+        localStorage.setItem('hp_cso_layout_preset_v3', JSON.stringify(customCoords));
+        if (activePositionId) {
+          const idx = savedPositionsList.findIndex(item => item.id === activePositionId);
+          if (idx >= 0) {
+            savedPositionsList[idx].coords = JSON.parse(JSON.stringify(customCoords));
+            savedPositionsList[idx].updatedAt = Date.now();
+            persistSavedPositionsToStorage();
+            renderSavedPositionsUI();
+          }
+        }
+        if (activeSavedPdfId && currentPdfDataUrl) {
+          getAllSavedPdfsFromDB().then(async (list) => {
+            const existing = list.find(i => i.id === activeSavedPdfId);
+            if (existing) {
+              existing.coords = JSON.parse(JSON.stringify(customCoords));
+              existing.page = currentPdfPage;
+              await savePdfRecordToDB(existing);
+            }
+          }).catch(() => {});
+        }
+        showToast('บันทึกตำแหน่งข้อความเรียบร้อยแล้ว', 'success');
+      } catch (e) {
+        showToast('ไม่สามารถบันทึก Preset ได้', 'warning');
+      }
+    }
+
+    function loadLayoutPreset() {
+      try {
+        if (activePositionId) {
+          const activeItem = savedPositionsList.find(item => item.id === activePositionId);
+          if (activeItem && activeItem.coords) {
+            customCoords = JSON.parse(JSON.stringify(activeItem.coords));
+            syncAllCustomFieldCoords();
+            syncGlobalFontSizeControls(getRepresentativeFontSizePt());
+            renderCustomDraggableLayer();
+            showToast(`โหลดตำแหน่ง "${activeItem.name}" เรียบร้อยแล้ว`, 'success');
+            return;
+          }
+        }
+        const saved = localStorage.getItem('hp_cso_layout_preset_v3');
+        if (!saved) {
+          showToast('ยังไม่พบการตั้งค่าตำแหน่งที่บันทึกไว้', 'warning');
+          return;
+        }
+        customCoords = JSON.parse(saved);
+        syncAllCustomFieldCoords();
+        syncGlobalFontSizeControls(getRepresentativeFontSizePt());
+        renderCustomDraggableLayer();
+        showToast('โหลดตำแหน่งข้อความที่บันทึกไว้เรียบร้อยแล้ว', 'success');
+      } catch (e) {
+        showToast('เกิดข้อผิดพลาดในการโหลด Preset', 'warning');
+      }
+    }
+
+    function resetCustomPositions() {
+      customCoords = JSON.parse(JSON.stringify(DEFAULT_COORDS));
+      syncAllCustomFieldCoords();
+      activePositionId = '';
+      persistSavedPositionsToStorage();
+      renderSavedPositionsUI();
+      syncGlobalFontSizeControls(getRepresentativeFontSizePt());
+      renderAll();
+      showToast('รีเซ็ตตำแหน่งข้อความกลับเป็นค่าเริ่มต้นแล้ว', 'info');
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.max(0.35, Math.min(2.0, +(currentZoom + delta).toFixed(2)));
+      applyZoom();
+    }
+
+    function setActualA4Zoom() {
+      currentZoom = 1.00;
+      applyZoom();
+      showToast('แสดงผลขนาดจริง A4 (210 × 297 mm / 100%) แล้ว', 'success');
+    }
+
+    function autoFitZoom() {
+      const wrapper = document.getElementById('preview-wrapper');
+      if (!wrapper) return;
+      const { widthPx: actualWidthPx } = getActualA4PixelDimensions();
+      const availableWidth = Math.max(280, wrapper.clientWidth - 48);
+      const targetZoom = Math.min(1.00, Math.max(0.35, availableWidth / actualWidthPx));
+      currentZoom = +targetZoom.toFixed(2);
+      applyZoom();
+    }
+
+    function applyZoom() {
+      const sheet = document.getElementById('a4-canvas');
+      const stage = document.getElementById('a4-stage');
+      if (!sheet) return;
+
+      const { widthPx: actualWidthPx, heightPx: actualHeightPx } = getActualA4PixelDimensions();
+      sheet.style.transform = `scale(${currentZoom})`;
+      sheet.style.transformOrigin = 'top left';
+      sheet.style.marginBottom = '0px';
+
+      if (stage) {
+        stage.style.width = `${Math.ceil(actualWidthPx * currentZoom)}px`;
+        stage.style.height = `${Math.ceil(actualHeightPx * currentZoom)}px`;
+      }
+
+      const zoomLabel = document.getElementById('zoom-level-label');
+      if (zoomLabel) {
+        zoomLabel.textContent = `${Math.round(currentZoom * 100)}%`;
+      }
+    }
+
+    function printFullForm() {
+      applyPrintScale(currentPrintScaleMode);
+      const canvas = document.getElementById('a4-canvas');
+      canvas.classList.remove('overlay-only-mode');
+      window.print();
+    }
+
+    function printOverlayOnly() {
+      applyPrintScale(currentPrintScaleMode);
+      const canvas = document.getElementById('a4-canvas');
+      canvas.classList.add('overlay-only-mode');
+      window.print();
+      setTimeout(() => {
+        canvas.classList.remove('overlay-only-mode');
+      }, 600);
+    }
+
+    function loadSampleData() {
+      const preservedCustomFields = Array.isArray(formData.customFields) ? formData.customFields : [];
+      document.getElementById('raw-text-input').value = DEFAULT_RAW_TEXT;
+      formData = {
+        formNo: '548284',
+        customerName: 'GSB',
+        contactPerson: 'คุณเมธาพร',
+        tel: '098-398-8590',
+        ext: '',
+        fax: '',
+        customerAddress: 'GSB สาขาถนนจันทน์',
+        caseId: '2612030071-2',
+        workOrderId: '',
+        customerId: 'NOTI261200134',
+        receivedDate: '04/12/2026',
+        receivedTime: '13:26',
+        productModel: 'HP ProDesk 400 G7',
+        serialNo: '1CZ2390465',
+        problemDesc: 'IP.46 อาการ Boot หน้าจอไม่ขึ้น ภาพที่จอสั่น',
+        arrivalDT: '',
+        startDT: '',
+        fixedDT: '',
+        finishDT: '',
+        solution: '',
+        jobStatus: 'none',
+        primaryEmail: '',
+        customerSignName: '',
+        customerSignDate: '',
+        engineerSignName: '',
+        engineerSignDate: '',
+        grandTotalLetter: '',
+        customFields: preservedCustomFields,
+        laborRows: [
+          { engName: '', engId: '', orderType: '', travelHr: '', serviceHr: '', unitPrice: '', amount: '' },
+          { engName: '', engId: '', orderType: '', travelHr: '', serviceHr: '', unitPrice: '', amount: '' }
+        ],
+        partRows: [
+          { partNo: '9DF58AV#AKL', repairClass: '', failureCode: '', defectSn: '', newSn: '', qty: '1', unitPrice: '', amount: '' },
+          { partNo: '', repairClass: '', failureCode: '', defectSn: '', newSn: '', qty: '', unitPrice: '', amount: '' },
+          { partNo: '', repairClass: '', failureCode: '', defectSn: '', newSn: '', qty: '', unitPrice: '', amount: '' },
+          { partNo: '', repairClass: '', failureCode: '', defectSn: '', newSn: '', qty: '', unitPrice: '', amount: '' }
+        ]
+      };
+      syncAllCustomFieldCoords();
+      syncInputsFromState();
+      renderCustomFieldsUI();
+      renderAll();
+      showToast('โหลดข้อมูลตัวอย่าง GSB เรียบร้อยแล้ว (ช่อง Solution เว้นว่างไว้กรอกเอง)', 'success');
+    }
+
+    function clearAllData() {
+      const preservedCustomFields = (formData.customFields || []).map(f => ({ ...f, value: '' }));
+      persistCustomFieldsToStorage();
+      document.getElementById('raw-text-input').value = '';
+      formData = {
+        formNo: '',
+        customerName: '',
+        contactPerson: '',
+        tel: '',
+        ext: '',
+        fax: '',
+        customerAddress: '',
+        caseId: '',
+        workOrderId: '',
+        customerId: '',
+        receivedDate: '',
+        receivedTime: '',
+        productModel: '',
+        serialNo: '',
+        problemDesc: '',
+        arrivalDT: '',
+        startDT: '',
+        fixedDT: '',
+        finishDT: '',
+        solution: '',
+        jobStatus: 'none',
+        primaryEmail: '',
+        customerSignName: '',
+        customerSignDate: '',
+        engineerSignName: '',
+        engineerSignDate: '',
+        grandTotalLetter: '',
+        customFields: preservedCustomFields,
+        laborRows: [
+          { engName: '', engId: '', orderType: '', travelHr: '', serviceHr: '', unitPrice: '', amount: '' },
+          { engName: '', engId: '', orderType: '', travelHr: '', serviceHr: '', unitPrice: '', amount: '' }
+        ],
+        partRows: [
+          { partNo: '', repairClass: '', failureCode: '', defectSn: '', newSn: '', qty: '', unitPrice: '', amount: '' },
+          { partNo: '', repairClass: '', failureCode: '', defectSn: '', newSn: '', qty: '', unitPrice: '', amount: '' },
+          { partNo: '', repairClass: '', failureCode: '', defectSn: '', newSn: '', qty: '', unitPrice: '', amount: '' },
+          { partNo: '', repairClass: '', failureCode: '', defectSn: '', newSn: '', qty: '', unitPrice: '', amount: '' }
+        ]
+      };
+      syncAllCustomFieldCoords();
+      syncInputsFromState();
+      renderCustomFieldsUI();
+      renderAll();
+      showToast('ล้างข้อมูลในใบงานทั้งหมดแล้ว', 'info');
+    }
+
+    // Boot Application in True A4 Mode (100% / 210mm x 297mm)
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        ensurePdfJsReady();
+        enhanceStandardInputsWithClearButton();
+        loadCustomFieldsFromStorage();
+
+        if (window.lucide && typeof lucide.createIcons === 'function') {
+          lucide.createIcons();
+        }
+
+        const savedScaleMode = localStorage.getItem(PRINT_SCALE_STORAGE_KEY) || '1.00';
+        applyPrintScale(savedScaleMode);
+
+        loadSavedPositionsFromStorage();
+        const savedPreset = localStorage.getItem('hp_cso_layout_preset_v3');
+        if (savedPreset) {
+          customCoords = JSON.parse(savedPreset);
+        } else if (activePositionId) {
+          const activeItem = savedPositionsList.find(item => item.id === activePositionId);
+          if (activeItem?.coords) {
+            customCoords = JSON.parse(JSON.stringify(activeItem.coords));
+          }
+        }
+        normalizeAllCoords();
+        syncAllCustomFieldCoords();
+        if (!savedPreset && !activePositionId) {
+          setAllFontSizesExact(9);
+        } else {
+          syncGlobalFontSizeControls(getRepresentativeFontSizePt());
+        }
+        renderSavedPositionsUI();
+
+        const rawInput = document.getElementById('raw-text-input');
+        if (rawInput) {
+          rawInput.value = DEFAULT_RAW_TEXT;
+        }
+        initFormListeners();
+        syncInputsFromState();
+        renderCustomFieldsUI();
+        renderAll();
+
+        currentZoom = 1.00;
+        applyZoom();
+
+        await refreshSavedPdfUI();
+
+        const lastSelectedId = localStorage.getItem(ACTIVE_PDF_SELECTION_KEY) || GLOBAL_EMBEDDED_PDFS[0]?.id || '';
+        if (lastSelectedId) {
+          const isGlobal = GLOBAL_EMBEDDED_PDFS.some(g => g.id === lastSelectedId);
+          if (isGlobal) {
+            await selectPdfById(lastSelectedId);
+          } else {
+            await loadSavedPdfById(lastSelectedId);
+            if (!currentPdfDoc && GLOBAL_EMBEDDED_PDFS[0]) {
+              await selectPdfById(GLOBAL_EMBEDDED_PDFS[0].id);
+            }
+          }
+        }
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    });
+  </script>
+</body>
+</html>
