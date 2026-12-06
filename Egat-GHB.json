@@ -29,8 +29,8 @@
       "size": 9,
       "widthMm": 61.4,
       "heightMm": 5.2,
-      "alignX": "left",
-      "alignY": "top"
+      "alignX": "center",
+      "alignY": "center"
     },
     "customerAddress": {
       "label": "Address",
