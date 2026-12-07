@@ -65,7 +65,7 @@
     "caseId": {
       "label": "Case ID",
       "x": 150,
-      "y": 41.4,
+      "y": 41,
       "size": 9,
       "widthMm": 23.7,
       "heightMm": 5.5,
@@ -75,7 +75,7 @@
     "customerId": {
       "label": "Customer ID",
       "x": 175.4,
-      "y": 41.5,
+      "y": 41,
       "size": 9,
       "widthMm": 28.8,
       "heightMm": 5.5,
