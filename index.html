@@ -1516,7 +1516,19 @@
         }
 
         var url = destUrl + '?lognote=' + encodeURIComponent(found);
-        window.open(url, '_blank');
+        var win = window.open('', 'ipoolnatt_pdf_workspace');
+        try {
+          if (win && !win.closed && win.location && win.location.href !== 'about:blank') {
+            win.postMessage({ type: 'AITT_LOGNOTE_DATA', lognote: found }, '*');
+            win.focus();
+            return;
+          }
+        } catch (err) {}
+
+        var opened = window.open(url, 'ipoolnatt_pdf_workspace');
+        if (opened) {
+          try { opened.focus(); } catch (e) {}
+        }
       };
 
       return 'javascript:(' + fn.toString() + ')(' + JSON.stringify(targetUrl) + ');';
@@ -5025,6 +5037,21 @@ Solution :
     // =========================================================================
     // INITIALIZATION
     // =========================================================================
+    window.name = 'ipoolnatt_pdf_workspace';
+
+    window.addEventListener('message', (event) => {
+      if (!event || !event.data || event.data.type !== 'AITT_LOGNOTE_DATA') return;
+      const incomingText = String(event.data.lognote || '').trim();
+      if (!incomingText) return;
+
+      const rawInputEl = document.getElementById('raw-text-input');
+      if (rawInputEl) {
+        rawInputEl.value = incomingText;
+      }
+      parseRawText();
+      showToast('อัปเดตข้อความ LOGNOTE จาก AITT ลงแท็บนี้เรียบร้อยแล้ว!', 'success');
+    });
+
     window.addEventListener('DOMContentLoaded', async () => {
       initLeftPanelMouseResize();
       initFormListeners();
