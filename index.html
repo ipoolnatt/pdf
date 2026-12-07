@@ -1340,6 +1340,19 @@
       
       <!-- Sticky Top Toolbar: Mouse Add/Delete Field Controls, Global Font Size, True A4 & Zoom -->
       <div class="no-print sticky top-0 z-30 mb-4 bg-slate-800/95 backdrop-blur text-white px-3 py-1.5 rounded-2xl sm:rounded-full shadow-lg flex flex-wrap items-center justify-center gap-1.5 text-xs w-fit mx-auto max-w-full">
+        <!-- Drag & Resize Frame Toggle on PDF Header Bar -->
+        <button
+          type="button"
+          id="btn-adjust-mode-top"
+          onclick="syncAdjustModeToggles(!isAdjustMode)"
+          aria-pressed="false"
+          class="bg-slate-700 hover:bg-amber-600 text-slate-100 px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1 cursor-pointer transition shrink-0"
+          title="เปิด/ปิด โหมดลากและย่อ/ขยายกรอบบนหน้า PDF"
+        >
+          <i data-lucide="toggle-left" id="toggle-adjust-icon-top" class="w-3.5 h-3.5 text-slate-300 transition-colors"></i>
+          <span>ลาก/ย่อขยายกรอบ</span>
+        </button>
+        <div class="h-3.5 w-px bg-slate-600 hidden sm:block"></div>
         <!-- Mouse Add & Edit/Delete Field Controls on PDF Sheet -->
         <button
           type="button"
@@ -4327,15 +4340,32 @@ Solution :
     }
 
     function updateAdjustSwitchIcons(enabled) {
-      const iconName = enabled ? 'toggle-right' : 'toggle-left';
+      const active = !!enabled;
+      const iconName = active ? 'toggle-right' : 'toggle-left';
       ['toggle-adjust-icon-form', 'toggle-adjust-icon-layout'].forEach(id => {
         const iconEl = document.getElementById(id);
         if (!iconEl) return;
         iconEl.setAttribute('data-lucide', iconName);
-        iconEl.className = enabled
+        iconEl.className = active
           ? 'w-4 h-4 text-amber-600 shrink-0 transition-colors'
           : 'w-4 h-4 text-slate-400 shrink-0 transition-colors';
       });
+
+      const topBtn = document.getElementById('btn-adjust-mode-top');
+      const topIcon = document.getElementById('toggle-adjust-icon-top');
+      if (topBtn) {
+        topBtn.setAttribute('aria-pressed', String(active));
+        topBtn.className = active
+          ? 'bg-amber-600 hover:bg-amber-500 text-white px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1 cursor-pointer transition shrink-0 ring-2 ring-amber-300/70'
+          : 'bg-slate-700 hover:bg-amber-600 text-slate-100 px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1 cursor-pointer transition shrink-0';
+      }
+      if (topIcon) {
+        topIcon.setAttribute('data-lucide', iconName);
+        topIcon.className = active
+          ? 'w-3.5 h-3.5 text-white transition-colors'
+          : 'w-3.5 h-3.5 text-slate-300 transition-colors';
+      }
+
       if (window.lucide && typeof lucide.createIcons === 'function') {
         lucide.createIcons();
       }
