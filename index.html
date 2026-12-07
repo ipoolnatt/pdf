@@ -2237,6 +2237,7 @@ Solution :
     const PRINT_SCALE_STORAGE_KEY = 'hp_cso_print_scale_mode_v1';
     const CUSTOM_FIELDS_STORAGE_KEY = 'hp_cso_custom_fields_v1';
     const ACTIVE_PDF_SELECTION_KEY = 'hp_cso_active_pdf_selection_v1';
+    const STARTUP_NOTICE_SHOWN_KEY = 'hp_cso_startup_notice_shown_v1';
     const LEFT_PANEL_WIDTH_STORAGE_KEY = 'hp_cso_left_panel_width_v1';
     const LEFT_PANEL_MIN_WIDTH = 360;
     const LEFT_PANEL_DEFAULT_WIDTH = 580;
@@ -4396,17 +4397,19 @@ Solution :
         }
       }
       const canvas = document.getElementById('a4-canvas');
-      if (isAdjustMode) {
-        canvas.classList.add('adjust-mode-active');
-        showToast('เปิดโหมดลากและย่อ/ขยายกรอบ 8 ทิศทางแล้ว', 'info');
-      } else {
-        canvas.classList.remove('adjust-mode-active');
+      if (canvas) {
+        canvas.classList.toggle('adjust-mode-active', isAdjustMode);
       }
-      renderAll();
+      renderCustomDraggableLayer();
+      if (isAdjustMode) {
+        showToast('เปิดโหมดลากและย่อ/ขยายกรอบ — ดับเบิลคลิกเพื่อแก้ข้อความ • ลากย้าย • ลากปุ่ม 8 ทิศทาง', 'info');
+      } else {
+        showToast('ปิดโหมดลากและย่อ/ขยายกรอบแล้ว', 'info');
+      }
     }
 
     function getFieldValueForOverlay(key) {
-      if (key.startsWith('custom_')) {
+      if (key && key.startsWith('custom_')) {
         const fieldId = key.replace(/^custom_/, '');
         const found = (formData.customFields || []).find(f => f.id === fieldId);
         return found ? (found.value || '') : '';
@@ -4414,16 +4417,37 @@ Solution :
       return formData[key] || '';
     }
 
-    function openStartupNoticeModal() {
+    function openStartupNoticeModal(options = {}) {
+      const { markAsShown = false } = options;
       const modal = document.getElementById('startup-notice-modal');
       if (!modal) return;
       modal.classList.remove('hidden');
+      if (markAsShown) {
+        try {
+          localStorage.setItem(STARTUP_NOTICE_SHOWN_KEY, '1');
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
       if (window.lucide && typeof lucide.createIcons === 'function') {
         lucide.createIcons();
       }
     }
 
+    function hasShownStartupNoticeBefore() {
+      try {
+        return localStorage.getItem(STARTUP_NOTICE_SHOWN_KEY) === '1';
+      } catch (e) {
+        return false;
+      }
+    }
+
     function closeStartupNoticeModal() {
+      try {
+        localStorage.setItem(STARTUP_NOTICE_SHOWN_KEY, '1');
+      } catch (e) {
+        // Ignore storage errors
+      }
       const modal = document.getElementById('startup-notice-modal');
       if (!modal) return;
       modal.classList.add('hidden');
@@ -5458,7 +5482,9 @@ Solution :
       }
 
       setActualA4Zoom();
-      openStartupNoticeModal();
+      if (!hasShownStartupNoticeBefore()) {
+        openStartupNoticeModal({ markAsShown: true });
+      }
     });
   </script>
 </body>
