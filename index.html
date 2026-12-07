@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HP Customer Service Order Generator (HPI-CL-6 Rev 02)</title>
+  <title>Customer Service Order Generator</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Sarabun & Inter -->
@@ -57,6 +57,50 @@
       left: -1000px;
       visibility: hidden;
       pointer-events: none;
+    }
+
+    /* Consistent field alignment helpers for side-by-side cards */
+    .aligned-field-group {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      min-width: 0;
+    }
+
+    .aligned-field-label {
+      display: flex;
+      align-items: flex-end;
+      min-height: 1.35rem;
+      font-size: 11px;
+      line-height: 1.15;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 0.125rem;
+    }
+
+    .aligned-input-control {
+      height: 28px;
+      box-sizing: border-box;
+    }
+
+    .aligned-textarea-control {
+      height: 44px;
+      min-height: 44px;
+      max-height: 44px;
+      resize: none;
+      box-sizing: border-box;
+    }
+
+    /* Resizable left panel handle & active resize state */
+    #left-panel-resizer {
+      touch-action: none;
+    }
+    .resizing-left-panel {
+      user-select: none !important;
+      cursor: ew-resize !important;
+    }
+    .resizing-left-panel * {
+      cursor: ew-resize !important;
     }
 
     ::-webkit-scrollbar {
@@ -289,42 +333,44 @@
 
   <!-- Top Navbar (Hidden on Print) -->
   <header class="no-print bg-slate-900 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-md z-40 shrink-0">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-full bg-[#0096D6] flex items-center justify-center font-bold text-white italic text-lg tracking-tighter shadow-inner">
-        hp
-      </div>
-      <div>
-        <h1 class="text-sm sm:text-base font-bold leading-tight flex items-center gap-2">
-          HP Customer Service Order
-          <span class="text-[11px] bg-sky-500/20 text-sky-300 border border-sky-400/30 px-2 py-0.5 rounded-full font-normal">HPI-CL-6 Rev 02</span>
-          <span class="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full font-semibold">True A4 (210×297mm)</span>
-        </h1>
-        <p class="text-[11px] text-slate-400">ระบบสร้างและกรอกใบงานบริการแบบเรียลไทม์ ดับเบิลคลิกบนข้อความหน้า PDF เพื่อแก้ได้ทันที</p>
-      </div>
+    <div class="flex items-center gap-2">
+      <i data-lucide="file-text" class="w-4 h-4 text-sky-400 shrink-0"></i>
+      <span class="text-xs sm:text-sm font-semibold text-slate-100">ระบบสร้างและกรอกใบงานบริการแบบเรียลไทม์</span>
+      <span class="text-[11px] bg-sky-500/20 text-sky-300 border border-sky-400/30 px-2 py-0.5 rounded-full font-medium">Version 1.0</span>
+      <button
+        type="button"
+        onclick="openStartupNoticeModal()"
+        aria-label="เปิดหน้าต่างแจ้งเตือนและคำแนะนำการใช้งาน"
+        title="ดูประกาศและคำแนะนำการใช้งาน"
+        class="text-[11px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 hover:text-amber-200 border border-amber-400/40 px-2 py-0.5 rounded-full font-semibold flex items-center gap-1 transition cursor-pointer"
+      >
+        <i data-lucide="bell" class="w-3 h-3 text-amber-300 shrink-0"></i>
+        <span>Notice</span>
+      </button>
     </div>
 
     <!-- Action Toolbar & Print Scale Control -->
     <div class="flex flex-wrap items-center gap-2">
-      <button type="button" onclick="loadSampleData()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1.5 border border-slate-700 transition cursor-pointer" title="โหลดข้อมูลตัวอย่าง GSB">
-        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-sky-400"></i>
+      <button type="button" onclick="loadSampleData()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 border border-emerald-500 shadow-sm transition cursor-pointer" title="โหลดข้อมูลตัวอย่าง GSB">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-white"></i>
         <span>โหลดตัวอย่าง</span>
       </button>
 
-      <button type="button" onclick="clearAllData()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/60 text-rose-300 text-xs font-medium flex items-center gap-1.5 border border-slate-700 hover:border-rose-800 transition cursor-pointer" title="ล้างข้อมูลทั้งหมด">
+      <button type="button" onclick="clearAllData()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold flex items-center gap-1.5 border border-red-500 shadow-sm transition cursor-pointer" title="ล้างข้อมูลทั้งหมด">
         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
         <span>ล้างข้อมูล</span>
       </button>
 
       <div class="h-5 w-px bg-slate-700 mx-0.5 hidden sm:block"></div>
-      <!-- Print Scale Selector (Default 100% Actual A4 Size + Fit to Printable Area) -->
+      <!-- Print Scale Selector (Default Fit Tight 97% Center) -->
       <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1" title="เลือกสเกลการพิมพ์และการจัดกึ่งกลางหน้า A4">
         <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
         <label for="print-scale-select" class="text-[11px] text-slate-300 whitespace-nowrap">Scale พิมพ์:</label>
         <select id="print-scale-select" onchange="handlePrintScaleChange(this.value)" class="bg-slate-900 text-emerald-300 font-semibold text-xs rounded px-1.5 py-0.5 border border-slate-600 focus:outline-none focus:border-sky-400 cursor-pointer">
-          <option value="1.00" selected>Actual Size A4 (100% - กึ่งกลาง)</option>
+          <option value="1.00">Actual Size A4 (100% - กึ่งกลาง)</option>
           <option value="fit_printable">Fit to Printable Area (94% - กึ่งกลาง)</option>
           <option value="fit">Fit Area (95% - กึ่งกลาง)</option>
-          <option value="0.97">Fit Tight (97% - กึ่งกลาง)</option>
+          <option value="0.97" selected>Fit Tight (97% - กึ่งกลาง)</option>
           <option value="0.92">Safe Margin (92% - กึ่งกลาง)</option>
           <option value="0.90">90% (กึ่งกลาง)</option>
           <option value="0.85">85% (กึ่งกลาง)</option>
@@ -346,11 +392,42 @@
   <!-- Toast Notification Box -->
   <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+  <!-- Startup Notice Modal Popup -->
+  <div id="startup-notice-modal" role="dialog" aria-modal="true" aria-labelledby="startup-notice-title" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 transition-opacity duration-200">
+    <div class="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="bg-slate-900 px-5 py-3.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-white">
+          <i data-lucide="info" class="w-4 h-4 text-sky-400 shrink-0"></i>
+          <h2 id="startup-notice-title" class="text-sm font-bold">ประกาศและคำแนะนำก่อนใช้งาน</h2>
+        </div>
+        <button type="button" onclick="closeStartupNoticeModal()" aria-label="ปิดหน้าต่างแจ้งเตือน" class="text-slate-400 hover:text-white p-1 rounded-lg transition cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <p class="text-sm text-slate-700 leading-relaxed text-left">
+          ก่อนพิมพ์เอกสารโปรดตรวจสอบความถูกต้องของข้อมูลให้เรียบร้อย<br />
+          เพื่อลดการใช้กระดาษ และหมึกพิมพ์
+        </p>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeWebPage()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+            ไม่อยากตรวจสอบ
+          </button>
+          <button type="button" onclick="closeStartupNoticeModal()" class="px-4 py-2 rounded-xl bg-[#0096D6] hover:bg-sky-500 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+            รับทราบและเริ่มใช้งาน
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Main Split Screen Workspace -->
   <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
 
     <!-- LEFT PANEL: Editor & Controls -->
-    <aside class="no-print w-full lg:w-[540px] xl:w-[620px] bg-white border-r border-slate-200 flex flex-col h-1/2 lg:h-full shrink-0 shadow-sm z-20">
+    <aside id="left-editor-panel" class="no-print w-full lg:w-[580px] bg-white border-r border-slate-200 flex flex-col h-1/2 lg:h-full shrink-0 shadow-sm z-20 relative">
       
       <!-- Navigation Tabs -->
       <div class="flex border-b border-slate-200 bg-slate-50 px-2 pt-2 gap-1 text-xs font-semibold shrink-0 overflow-x-auto">
@@ -358,7 +435,7 @@
           <i data-lucide="file-edit" class="w-3.5 h-3.5"></i> ดึงข้อความ & แก้ไขข้อมูลใบงาน
         </button>
         <button type="button" onclick="switchTab('layout')" id="tab-btn-layout" class="tab-btn px-3 py-2 rounded-t-lg text-slate-600 hover:text-slate-900 flex items-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="file-up" class="w-3.5 h-3.5"></i> ไฟล์ PDF & จัดตำแหน่ง
+          <i data-lucide="file-up" class="w-3.5 h-3.5"></i> ไฟล์ PDF
         </button>
       </div>
 
@@ -369,7 +446,7 @@
         <section id="tab-form" class="tab-pane space-y-4">
 
           <!-- SIDE-BY-SIDE (LEFT / RIGHT) GRID: SYSTEM PDF+JSON TEMPLATES & SAVED JSON PRESETS -->
-          <div class="grid grid-cols-2 gap-2.5 items-stretch">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-stretch">
             
             <!-- LEFT CARD: Quick Repository PDF & JSON Templates -->
             <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 flex flex-col justify-between space-y-2 min-w-0">
@@ -410,7 +487,7 @@
                     class="flex-1 px-1.5 py-1 rounded bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 text-[10px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition"
                     title="ส่งออกตำแหน่งที่บันทึกไว้ทั้งหมดเป็นไฟล์ JSON"
                   >
-                    <i data-lucide="download" class="w-3 h-3"></i> Export
+                    <i data-lucide="upload" class="w-3 h-3"></i> Export
                   </button>
                   <button
                     type="button"
@@ -418,7 +495,7 @@
                     class="flex-1 px-1.5 py-1 rounded bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white border border-sky-200 text-[10px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition"
                     title="นำเข้าไฟล์ตำแหน่ง JSON กลับเข้ามา"
                   >
-                    <i data-lucide="upload" class="w-3 h-3"></i> Import
+                    <i data-lucide="download" class="w-3 h-3"></i> Import
                   </button>
                   <input
                     type="file"
@@ -506,183 +583,262 @@
             </div>
           </div>
 
-          <!-- Customer Info -->
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
-            <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
-              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                <i data-lucide="building-2" class="w-3.5 h-3.5 text-sky-600"></i> 1. ข้อมูลลูกค้า (Customer Details)
-              </h3>
-              <button
-                type="button"
-                onclick="clearSectionData('customer')"
-                class="px-2 py-0.5 rounded-md bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer shrink-0"
-                title="ล้างข้อมูลในหมวด 1. ข้อมูลลูกค้า (Customer Details)"
-              >
-                <i data-lucide="eraser" class="w-3 h-3"></i>
-                <span>ล้างข้อมูล</span>
-              </button>
+          <!-- ROW 1: BLOCK 1 & BLOCK 2 SIDE-BY-SIDE (1. ข้อมูลลูกค้า & 2. ข้อมูลใบงานและอุปกรณ์) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch">
+
+            <!-- BLOCK 1: Customer Info -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-col justify-between space-y-1.5 min-w-0">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-1.5 border-b border-slate-200 pb-1 min-h-[24px]">
+                  <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 leading-tight">
+                    <i data-lucide="building-2" class="w-3.5 h-3.5 text-sky-600 shrink-0"></i>
+                    <span>1. ข้อมูลลูกค้า (Customer)</span>
+                  </h3>
+                  <button
+                    type="button"
+                    onclick="clearSectionData('customer')"
+                    class="px-2 py-0.5 rounded-md bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer shrink-0"
+                    title="ล้างข้อมูลในหมวด 1. ข้อมูลลูกค้า (Customer Details)"
+                  >
+                    <i data-lucide="eraser" class="w-3 h-3"></i>
+                    <span>ล้าง</span>
+                  </button>
+                </div>
+
+                <!-- Aligned Row A: Customer Name (2 cols) -->
+                <div class="grid grid-cols-2 gap-1.5 items-end">
+                  <div class="col-span-2 aligned-field-group">
+                    <label class="aligned-field-label">Customer OR Company Name</label>
+                    <input type="text" data-field="customerName" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                </div>
+
+                <!-- Aligned Row B: Contact Person & Tel -->
+                <div class="grid grid-cols-2 gap-1.5 items-end">
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">Contact Person (ผู้ติดต่อ)</label>
+                    <input type="text" data-field="contactPerson" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">Tel (เบอร์โทร)</label>
+                    <input type="text" data-field="tel" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                </div>
+
+                <!-- Aligned Row C: Ext & Fax -->
+                <div class="grid grid-cols-2 gap-1.5 items-end">
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">Ext</label>
+                    <input type="text" data-field="ext" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">Fax</label>
+                    <input type="text" data-field="fax" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                </div>
+
+                <!-- Aligned Row D: Customer Address (Matches Block 2's bottom row height cleanly) -->
+                <div class="grid grid-cols-2 gap-1.5 items-end">
+                  <div class="col-span-2 aligned-field-group">
+                    <label class="aligned-field-label">Customer Address (ที่อยู่ลูกค้า / สาขา)</label>
+                    <textarea data-field="customerAddress" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-textarea-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div class="sm:col-span-2">
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Customer OR Company Name</label>
-                <input type="text" data-field="customerName" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Contact Person (ผู้ติดต่อ)</label>
-                <input type="text" data-field="contactPerson" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Tel (เบอร์โทร)</label>
-                <input type="text" data-field="tel" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Ext</label>
-                <input type="text" data-field="ext" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Fax</label>
-                <input type="text" data-field="fax" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Customer Address (ที่อยู่ลูกค้า / สาขา)</label>
-                <textarea rows="2" data-field="customerAddress" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+
+            <!-- BLOCK 2: Order & Product Info -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-col justify-between space-y-1.5 min-w-0">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-1.5 border-b border-slate-200 pb-1 min-h-[24px]">
+                  <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 leading-tight">
+                    <i data-lucide="hash" class="w-3.5 h-3.5 text-sky-600 shrink-0"></i>
+                    <span>2. ข้อมูลใบงานและอุปกรณ์</span>
+                  </h3>
+                  <button
+                    type="button"
+                    onclick="clearSectionData('order')"
+                    class="px-2 py-0.5 rounded-md bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer shrink-0"
+                    title="ล้างข้อมูลในหมวด 2. ข้อมูลใบงานและอุปกรณ์ (Order & Device)"
+                  >
+                    <i data-lucide="eraser" class="w-3 h-3"></i>
+                    <span>ล้าง</span>
+                  </button>
+                </div>
+
+                <!-- Aligned Row A: Case ID & Work Order ID -->
+                <div class="grid grid-cols-2 gap-1.5 items-end">
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">Case ID (ลำดับงานที่แจ้ง)</label>
+                    <input type="text" data-field="caseId" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">Work Order ID (ลำดับงานซ่อม)</label>
+                    <input type="text" data-field="workOrderId" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                </div>
+
+                <!-- Aligned Row B: Customer ID & Received Date -->
+                <div class="grid grid-cols-2 gap-1.5 items-end">
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">Customer ID (CSO No.)</label>
+                    <input type="text" data-field="customerId" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">Received Date (DD/MM/YYYY)</label>
+                    <input type="text" data-field="receivedDate" placeholder="04/12/2026" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                </div>
+
+                <!-- Aligned Row C: Received Time & Product Model -->
+                <div class="grid grid-cols-2 gap-1.5 items-end">
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">Received Time (HH:MM)</label>
+                    <input type="text" data-field="receivedTime" placeholder="13:26" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">Product No. OR Model</label>
+                    <input type="text" data-field="productModel" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                </div>
+
+                <!-- Aligned Row D: Serial No. OR SAID -->
+                <div class="grid grid-cols-2 gap-1.5 items-end">
+                  <div class="col-span-2 aligned-field-group">
+                    <label class="aligned-field-label">Serial No. OR SAID</label>
+                    <input type="text" data-field="serialNo" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                </div>
               </div>
             </div>
+
           </div>
 
-          <!-- Order & Product Info -->
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
-            <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
-              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                <i data-lucide="hash" class="w-3.5 h-3.5 text-sky-600"></i> 2. ข้อมูลใบงานและอุปกรณ์ (Order & Device)
-              </h3>
-              <button
-                type="button"
-                onclick="clearSectionData('order')"
-                class="px-2 py-0.5 rounded-md bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer shrink-0"
-                title="ล้างข้อมูลในหมวด 2. ข้อมูลใบงานและอุปกรณ์ (Order & Device)"
-              >
-                <i data-lucide="eraser" class="w-3 h-3"></i>
-                <span>ล้างข้อมูล</span>
-              </button>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Case ID (ลำดับงานที่แจ้ง)</label>
-                <input type="text" data-field="caseId" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Work Order ID (ลำดับงานที่ซ่อม)</label>
-                <input type="text" data-field="workOrderId" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Customer ID (CSO No.)</label>
-                <input type="text" data-field="customerId" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Received Date (DD/MM/YYYY)</label>
-                <input type="text" data-field="receivedDate" placeholder="04/12/2026" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Received Time (HH:MM)</label>
-                <input type="text" data-field="receivedTime" placeholder="13:26" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Product No. OR Model</label>
-                <input type="text" data-field="productModel" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Serial No. OR SAID</label>
-                <input type="text" data-field="serialNo" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-            </div>
-          </div>
+          <!-- ROW 2: BLOCK 3 & BLOCK 4 SIDE-BY-SIDE (3. อาการเสีย เวลาปฏิบัติงาน และวิธีแก้ไข & 4. อีเมลและลายเซ็น) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch">
 
-          <!-- Problem, Timestamps & Solution -->
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
-            <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
-              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                <i data-lucide="wrench" class="w-3.5 h-3.5 text-sky-600"></i> 3. อาการเสีย เวลาปฏิบัติงาน และวิธีแก้ไข
-              </h3>
-              <button
-                type="button"
-                onclick="clearSectionData('service')"
-                class="px-2 py-0.5 rounded-md bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer shrink-0"
-                title="ล้างข้อมูลในหมวด 3. อาการเสีย เวลาปฏิบัติงาน และวิธีแก้ไข"
-              >
-                <i data-lucide="eraser" class="w-3 h-3"></i>
-                <span>ล้างข้อมูล</span>
-              </button>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Problem Description (รายละเอียดของปัญหา)</label>
-              <textarea rows="2" data-field="problemDesc" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
-            </div>
+            <!-- BLOCK 3: Problem, Timestamps & Solution -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-col justify-between space-y-1.5 min-w-0">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-1.5 border-b border-slate-200 pb-1 min-h-[24px]">
+                  <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 leading-tight">
+                    <i data-lucide="wrench" class="w-3.5 h-3.5 text-sky-600 shrink-0"></i>
+                    <span>3. อาการเสีย เวลา และวิธีแก้ไข</span>
+                  </h3>
+                  <button
+                    type="button"
+                    onclick="clearSectionData('service')"
+                    class="px-2 py-0.5 rounded-md bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer shrink-0"
+                    title="ล้างข้อมูลในหมวด 3. อาการเสีย เวลาปฏิบัติงาน และวิธีแก้ไข"
+                  >
+                    <i data-lucide="eraser" class="w-3 h-3"></i>
+                    <span>ล้าง</span>
+                  </button>
+                </div>
 
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Arrival D/T (DD/MM/YYYY HH:MM)</label>
-                <input type="text" data-field="arrivalDT" placeholder="เช่น 04/12/2026 14:30" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Start D/T (DD/MM/YYYY HH:MM)</label>
-                <input type="text" data-field="startDT" placeholder="เช่น 04/12/2026 14:35" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">System Fixed D/T (DD/MM/YYYY HH:MM)</label>
-                <input type="text" data-field="fixedDT" placeholder="เช่น 04/12/2026 15:20" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Finish D/T (DD/MM/YYYY HH:MM)</label>
-                <input type="text" data-field="finishDT" placeholder="เช่น 04/12/2026 15:30" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                <!-- Aligned Row A: Problem Description -->
+                <div class="grid grid-cols-2 gap-1.5 items-end">
+                  <div class="col-span-2 aligned-field-group">
+                    <label class="aligned-field-label">Problem Description (รายละเอียดปัญหา)</label>
+                    <textarea data-field="problemDesc" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-textarea-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+                  </div>
+                </div>
+
+                <!-- Aligned Row B: Arrival D/T & Start D/T -->
+                <div class="grid grid-cols-2 gap-1.5 items-end">
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">Arrival D/T</label>
+                    <input type="text" data-field="arrivalDT" placeholder="04/12/2026 14:30" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">Start D/T</label>
+                    <input type="text" data-field="startDT" placeholder="04/12/2026 14:35" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                </div>
+
+                <!-- Aligned Row C: System Fixed D/T & Finish D/T -->
+                <div class="grid grid-cols-2 gap-1.5 items-end">
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">System Fixed D/T</label>
+                    <input type="text" data-field="fixedDT" placeholder="04/12/2026 15:20" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">Finish D/T</label>
+                    <input type="text" data-field="finishDT" placeholder="04/12/2026 15:30" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                </div>
+
+                <!-- Aligned Row D: Solution (always left blank for manual input without auto-fill) -->
+                <div class="grid grid-cols-2 gap-1.5 items-end">
+                  <div class="col-span-2 aligned-field-group">
+                    <label class="aligned-field-label">Solution (วิธีการแก้ไข — กรอกข้อความเอง)</label>
+                    <textarea data-field="solution" placeholder="พิมพ์วิธีการแก้ไขที่นี่..." style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-textarea-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <!-- Solution field: always left blank for manual input without auto-fill -->
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Solution (วิธีการแก้ไข — กรอกข้อความเอง)</label>
-              <textarea rows="3" data-field="solution" placeholder="พิมพ์วิธีการแก้ไขที่นี่..." style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
-            </div>
-          </div>
+            <!-- BLOCK 4: Email & Signatures -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-col justify-between space-y-1.5 min-w-0">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-1.5 border-b border-slate-200 pb-1 min-h-[24px]">
+                  <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 leading-tight">
+                    <i data-lucide="pen-tool" class="w-3.5 h-3.5 text-sky-600 shrink-0"></i>
+                    <span>4. อีเมลและลายเซ็น (Signatures)</span>
+                  </h3>
+                  <button
+                    type="button"
+                    onclick="clearSectionData('signatures')"
+                    class="px-2 py-0.5 rounded-md bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer shrink-0"
+                    title="ล้างข้อมูลในหมวด 4. อีเมลและลายเซ็น (Email & Signatures)"
+                  >
+                    <i data-lucide="eraser" class="w-3 h-3"></i>
+                    <span>ล้าง</span>
+                  </button>
+                </div>
 
-          <!-- Email & Signatures -->
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
-            <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
-              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                <i data-lucide="pen-tool" class="w-3.5 h-3.5 text-sky-600"></i> 4. อีเมลและลายเซ็น (Email & Signatures)
-              </h3>
-              <button
-                type="button"
-                onclick="clearSectionData('signatures')"
-                class="px-2 py-0.5 rounded-md bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer shrink-0"
-                title="ล้างข้อมูลในหมวด 4. อีเมลและลายเซ็น (Email & Signatures)"
-              >
-                <i data-lucide="eraser" class="w-3 h-3"></i>
-                <span>ล้างข้อมูล</span>
-              </button>
+                <!-- Aligned Row A: Primary Email (Matches Block 3's Problem Description height cleanly) -->
+                <div class="grid grid-cols-2 gap-1.5 items-end">
+                  <div class="col-span-2 aligned-field-group">
+                    <label class="aligned-field-label">Primary Email (ลูกค้า)</label>
+                    <textarea data-field="primaryEmail" placeholder="example@gsb.or.th" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-textarea-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+                  </div>
+                </div>
+
+                <!-- Aligned Row B: Customer Sign Name & Customer Sign Date -->
+                <div class="grid grid-cols-2 gap-1.5 items-end">
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">ชื่อลูกค้าผู้ลงนาม</label>
+                    <input type="text" data-field="customerSignName" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">วันที่ลูกค้าลงนาม</label>
+                    <input type="text" data-field="customerSignDate" placeholder="04/12/2026" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                </div>
+
+                <!-- Aligned Row C: Engineer Sign Name & Engineer Sign Date -->
+                <div class="grid grid-cols-2 gap-1.5 items-end">
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">ชื่อช่างผู้ลงนาม</label>
+                    <input type="text" data-field="engineerSignName" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">วันที่ช่างลงนาม</label>
+                    <input type="text" data-field="engineerSignDate" placeholder="04/12/2026" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
+                  </div>
+                </div>
+
+                <!-- Aligned Row D: Signature Note / Reference (Matches Block 3's Solution row height cleanly) -->
+                <div class="grid grid-cols-2 gap-1.5 items-end">
+                  <div class="col-span-2 aligned-field-group">
+                    <label class="aligned-field-label">หมายเหตุการลงนาม / อีเมลสำรอง</label>
+                    <textarea data-field="grandTotalLetter" placeholder="บันทึกหมายเหตุเพิ่มเติม..." style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-textarea-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div class="sm:col-span-2">
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Primary Email (ลูกค้า)</label>
-                <input type="text" data-field="primaryEmail" placeholder="example@gsb.or.th" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">ชื่อลูกค้าผู้ลงนาม (ในวงเล็บ)</label>
-                <input type="text" data-field="customerSignName" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">วันที่ลูกค้าลงนาม (DD/MM/YYYY)</label>
-                <input type="text" data-field="customerSignDate" placeholder="04/12/2026" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">ชื่อช่างผู้ลงนาม (ในวงเล็บ)</label>
-                <input type="text" data-field="engineerSignName" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">วันที่ช่างลงนาม (DD/MM/YYYY)</label>
-                <input type="text" data-field="engineerSignDate" placeholder="04/12/2026" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
-              </div>
-            </div>
+
           </div>
 
           <!-- Custom User-Defined Fields Section -->
@@ -694,32 +850,32 @@
               <span id="custom-fields-count" class="text-[10px] font-semibold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-full">0 ช่อง</span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-white border border-sky-200 rounded-lg p-2.5">
-              <div class="sm:col-span-5">
-                <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">ชื่อหัวข้อช่องใหม่</label>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end bg-white border border-sky-200 rounded-lg p-2.5">
+              <div class="sm:col-span-5 aligned-field-group">
+                <label class="aligned-field-label">ชื่อหัวข้อช่องใหม่</label>
                 <input
                   type="text"
                   id="new-custom-field-label"
                   placeholder="เช่น หมายเหตุเพิ่มเติม / เลขที่ใบเบิก"
                   onkeydown="if(event.key==='Enter'){ event.preventDefault(); addCustomField(); }"
-                  class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:bg-white outline-none"
+                  class="aligned-input-control w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs focus:ring-2 focus:ring-sky-500 focus:bg-white outline-none"
                 />
               </div>
-              <div class="sm:col-span-4">
-                <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">ค่าเริ่มต้น (ไม่บังคับ)</label>
+              <div class="sm:col-span-4 aligned-field-group">
+                <label class="aligned-field-label">ค่าเริ่มต้น (ไม่บังคับ)</label>
                 <input
                   type="text"
                   id="new-custom-field-value"
                   placeholder="ข้อความในช่อง..."
                   onkeydown="if(event.key==='Enter'){ event.preventDefault(); addCustomField(); }"
-                  class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:bg-white outline-none"
+                  class="aligned-input-control w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs focus:ring-2 focus:ring-sky-500 focus:bg-white outline-none"
                 />
               </div>
               <div class="sm:col-span-3 flex items-end">
                 <button
                   type="button"
                   onclick="addCustomField()"
-                  class="w-full py-1.5 px-2.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition shadow-sm"
+                  class="aligned-input-control w-full px-2.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition shadow-sm"
                 >
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                   <span>เพิ่มช่อง</span>
@@ -816,18 +972,18 @@
                   <button type="button" onclick="resetCustomPositions()" class="text-[10px] text-rose-600 hover:underline cursor-pointer">รีเซ็ตตำแหน่งเริ่มต้น</button>
                 </div>
               </div>
-              <div class="grid grid-cols-3 gap-2">
-                <div>
-                  <label class="block text-[10px] text-slate-500">X (mm)</label>
-                  <input type="number" step="0.5" id="insp-x" onchange="updateSelectedCoord('x', this.value)" class="w-full border border-slate-300 rounded px-2 py-1 text-xs" />
+              <div class="grid grid-cols-3 gap-2 items-end">
+                <div class="aligned-field-group">
+                  <label class="aligned-field-label">X (mm)</label>
+                  <input type="number" step="0.5" id="insp-x" onchange="updateSelectedCoord('x', this.value)" class="aligned-input-control w-full border border-slate-300 rounded px-2 py-1 text-xs" />
                 </div>
-                <div>
-                  <label class="block text-[10px] text-slate-500">Y (mm)</label>
-                  <input type="number" step="0.5" id="insp-y" onchange="updateSelectedCoord('y', this.value)" class="w-full border border-slate-300 rounded px-2 py-1 text-xs" />
+                <div class="aligned-field-group">
+                  <label class="aligned-field-label">Y (mm)</label>
+                  <input type="number" step="0.5" id="insp-y" onchange="updateSelectedCoord('y', this.value)" class="aligned-input-control w-full border border-slate-300 rounded px-2 py-1 text-xs" />
                 </div>
-                <div>
-                  <label class="block text-[10px] text-slate-500">ขนาดตัวอักษร (pt)</label>
-                  <input type="number" step="0.5" id="insp-size" onchange="updateSelectedCoord('size', this.value)" class="w-full border border-slate-300 rounded px-2 py-1 text-xs" />
+                <div class="aligned-field-group">
+                  <label class="aligned-field-label">ขนาดตัวอักษร (pt)</label>
+                  <input type="number" step="0.5" id="insp-size" onchange="updateSelectedCoord('size', this.value)" class="aligned-input-control w-full border border-slate-300 rounded px-2 py-1 text-xs" />
                 </div>
               </div>
 
@@ -843,27 +999,27 @@
                     </button>
                   </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <div>
-                    <label class="block text-[10px] text-slate-500">ความกว้างกรอบ (mm, 0 = อัตโนมัติ)</label>
-                    <input type="number" min="0" max="210" step="0.5" id="insp-width" placeholder="0" onchange="updateSelectedCoord('widthMm', this.value)" class="w-full border border-slate-300 rounded px-2 py-1 text-xs" />
+                <div class="grid grid-cols-2 gap-2 items-end">
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">ความกว้างกรอบ (mm, 0 = อัตโนมัติ)</label>
+                    <input type="number" min="0" max="210" step="0.5" id="insp-width" placeholder="0" onchange="updateSelectedCoord('widthMm', this.value)" class="aligned-input-control w-full border border-slate-300 rounded px-2 py-1 text-xs" />
                   </div>
-                  <div>
-                    <label class="block text-[10px] text-slate-500">ความสูงกรอบ (mm, 0 = อัตโนมัติ)</label>
-                    <input type="number" min="0" max="297" step="0.5" id="insp-height" placeholder="0" onchange="updateSelectedCoord('heightMm', this.value)" class="w-full border border-slate-300 rounded px-2 py-1 text-xs" />
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">ความสูงกรอบ (mm, 0 = อัตโนมัติ)</label>
+                    <input type="number" min="0" max="297" step="0.5" id="insp-height" placeholder="0" onchange="updateSelectedCoord('heightMm', this.value)" class="aligned-input-control w-full border border-slate-300 rounded px-2 py-1 text-xs" />
                   </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <div>
-                    <label class="block text-[10px] text-slate-500 mb-1">แนวแกน X (แนวนอน)</label>
+                <div class="grid grid-cols-2 gap-2 items-end">
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">แนวแกน X (แนวนอน)</label>
                     <div class="grid grid-cols-3 gap-1">
                       <button type="button" data-align-x="left" onclick="updateSelectedCoord('alignX', 'left')" class="insp-align-x py-1 rounded border border-slate-300 text-[10px] font-semibold text-slate-700 hover:bg-sky-50 cursor-pointer">ซ้าย</button>
                       <button type="button" data-align-x="center" onclick="updateSelectedCoord('alignX', 'center')" class="insp-align-x py-1 rounded border border-slate-300 text-[10px] font-semibold text-slate-700 hover:bg-sky-50 cursor-pointer">กลาง</button>
                       <button type="button" data-align-x="right" onclick="updateSelectedCoord('alignX', 'right')" class="insp-align-x py-1 rounded border border-slate-300 text-[10px] font-semibold text-slate-700 hover:bg-sky-50 cursor-pointer">ขวา</button>
                     </div>
                   </div>
-                  <div>
-                    <label class="block text-[10px] text-slate-500 mb-1">แนวแกน Y (แนวตั้ง)</label>
+                  <div class="aligned-field-group">
+                    <label class="aligned-field-label">แนวแกน Y (แนวตั้ง)</label>
                     <div class="grid grid-cols-3 gap-1">
                       <button type="button" data-align-y="top" onclick="updateSelectedCoord('alignY', 'top')" class="insp-align-y py-1 rounded border border-slate-300 text-[10px] font-semibold text-slate-700 hover:bg-sky-50 cursor-pointer">บน</button>
                       <button type="button" data-align-y="center" onclick="updateSelectedCoord('alignY', 'center')" class="insp-align-y py-1 rounded border border-slate-300 text-[10px] font-semibold text-slate-700 hover:bg-sky-50 cursor-pointer">กลาง</button>
@@ -875,18 +1031,18 @@
             </div>
 
             <div class="flex items-center gap-2 pt-0.5">
-              <button type="button" onclick="saveLayoutPreset()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer">
-                <i data-lucide="save" class="w-3.5 h-3.5"></i> บันทึกตำแหน่งด่วน
-              </button>
-              <button type="button" onclick="loadLayoutPreset()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer">
-                <i data-lucide="folder-open" class="w-3.5 h-3.5"></i> โหลดตำแหน่งด่วน
-              </button>
-            </div>
+            <button type="button" onclick="saveLayoutPreset()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i> บันทึกตำแหน่งด่วน
+            </button>
+            <button type="button" onclick="loadLayoutPreset()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer">
+              <i data-lucide="folder-open" class="w-3.5 h-3.5"></i> โหลดตำแหน่งด่วน
+            </button>
           </div>
+        </div>
 
-        </section>
+      </section>
 
-        <!-- TAB 2: PDF TEMPLATES (GLOBAL BUILT-IN + LOCAL SAVED) -->
+      <!-- TAB 2: PDF TEMPLATES (GLOBAL BUILT-IN + LOCAL SAVED) -->
         <section id="tab-layout" class="tab-pane hidden space-y-4">
 
           <!-- Global Repository PDFs + JSONs Library -->
@@ -995,19 +1151,23 @@
       </div>
     </aside>
 
+    <!-- Mouse Drag Resizer Handle for Left Sidebar Width -->
+    <div
+      id="left-panel-resizer"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="ลากเพื่อลดหรือขยายความกว้างบล็อกทางซ้าย"
+      title="ลากเมาส์เพื่อลดหรือขยายความกว้างบล็อกทางซ้าย (ดับเบิลคลิกเพื่อรีเซ็ต)"
+      class="no-print hidden lg:flex items-center justify-center w-2 -ml-1 z-30 cursor-ew-resize group hover:bg-sky-500/20 active:bg-sky-500/35 transition-colors shrink-0"
+    >
+      <div class="w-0.5 h-12 rounded-full bg-slate-300 group-hover:bg-sky-500 group-active:bg-sky-600 transition-colors"></div>
+    </div>
+
     <!-- RIGHT PANEL: LIVE TRUE-SCALE A4 PREVIEW -->
     <section id="preview-wrapper" class="flex-1 bg-slate-300/80 overflow-auto p-4 sm:p-6 relative">
       
-      <!-- Sticky Top Toolbar: Quick PDF Buttons, Mouse Add/Delete Field Controls, Global Font Size, True A4 & Zoom -->
+      <!-- Sticky Top Toolbar: Mouse Add/Delete Field Controls, Global Font Size, True A4 & Zoom -->
       <div class="no-print sticky top-0 z-30 mb-4 bg-slate-800/95 backdrop-blur text-white px-3 py-1.5 rounded-2xl sm:rounded-full shadow-lg flex flex-wrap items-center justify-center gap-1.5 text-xs w-fit mx-auto max-w-full">
-        <span class="font-medium text-emerald-300 flex items-center gap-1 shrink-0">
-          <i data-lucide="file-text" class="w-3.5 h-3.5"></i> ฟอร์ม PDF+JSON:
-        </span>
-        <div id="top-quick-pdf-buttons" class="flex flex-wrap items-center gap-1" role="group" aria-label="ปุ่มเลือกไฟล์ PDF ด่วน"></div>
-        <button type="button" onclick="document.getElementById('bg-file-input').click()" class="bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1 cursor-pointer transition shrink-0" title="อัปโหลดไฟล์ PDF เพิ่มเติม">
-          <i data-lucide="upload" class="w-3 h-3"></i> อัปโหลด PDF
-        </button>
-        <div class="h-3.5 w-px bg-slate-600 hidden sm:block"></div>
         <!-- Mouse Add & Edit/Delete Field Controls on PDF Sheet -->
         <button
           type="button"
@@ -1186,10 +1346,10 @@ startxref
         id: 'repo_hpi',
         name: 'HPI (HPI.pdf + HPI.json)',
         shortLabel: 'HPI',
-        description: 'ฟอร์ม HP Customer Service Order พร้อมพิกัด HPI.json',
+        description: 'ฟอร์ม Customer Service Order พร้อมพิกัด HPI.json',
         pdfFile: 'HPI.pdf',
         jsonFile: 'HPI.json',
-        fallbackPdfBase64: createCleanBlankA4PdfBase64('HPI - HP Customer Service Order'),
+        fallbackPdfBase64: createCleanBlankA4PdfBase64('HPI - Customer Service Order'),
         page: 1
       },
       {
@@ -1441,7 +1601,7 @@ Solution :
       },
       signatures: {
         title: '4. อีเมลและลายเซ็น (Email & Signatures)',
-        fields: ['primaryEmail', 'customerSignName', 'customerSignDate', 'engineerSignName', 'engineerSignDate']
+        fields: ['primaryEmail', 'customerSignName', 'customerSignDate', 'engineerSignName', 'engineerSignDate', 'grandTotalLetter']
       }
     };
 
@@ -1469,7 +1629,8 @@ Solution :
       customerSignName: { label: 'Customer Sign', x: 35, y: 274, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
       customerSignDate: { label: 'Customer Date', x: 42, y: 282, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
       engineerSignName: { label: 'Engineer Sign', x: 135, y: 274, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
-      engineerSignDate: { label: 'Engineer Date', x: 142, y: 282, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' }
+      engineerSignDate: { label: 'Engineer Date', x: 142, y: 282, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },
+      grandTotalLetter: { label: 'Note / Reference', x: 25, y: 230, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' }
     };
 
     const SAVED_POSITIONS_STORAGE_KEY = 'hp_cso_saved_positions_list_v1';
@@ -1477,6 +1638,110 @@ Solution :
     const PRINT_SCALE_STORAGE_KEY = 'hp_cso_print_scale_mode_v1';
     const CUSTOM_FIELDS_STORAGE_KEY = 'hp_cso_custom_fields_v1';
     const ACTIVE_PDF_SELECTION_KEY = 'hp_cso_active_pdf_selection_v1';
+    const LEFT_PANEL_WIDTH_STORAGE_KEY = 'hp_cso_left_panel_width_v1';
+    const LEFT_PANEL_MIN_WIDTH = 360;
+    const LEFT_PANEL_DEFAULT_WIDTH = 580;
+
+    function getLeftPanelMaxWidth() {
+      const mainEl = document.querySelector('main');
+      const totalWidth = mainEl ? mainEl.clientWidth : window.innerWidth;
+      return Math.max(LEFT_PANEL_MIN_WIDTH + 100, Math.floor(totalWidth * 0.78));
+    }
+
+    function applyLeftPanelWidth(widthPx, persist = false) {
+      const panel = document.getElementById('left-editor-panel');
+      if (!panel) return;
+
+      if (window.innerWidth < 1024) {
+        panel.style.width = '';
+        panel.style.maxWidth = '';
+        return;
+      }
+
+      const maxW = getLeftPanelMaxWidth();
+      const parsed = parseFloat(widthPx);
+      const targetW = Number.isFinite(parsed)
+        ? Math.max(LEFT_PANEL_MIN_WIDTH, Math.min(maxW, Math.round(parsed)))
+        : LEFT_PANEL_DEFAULT_WIDTH;
+
+      panel.style.width = `${targetW}px`;
+      panel.style.maxWidth = `${targetW}px`;
+
+      if (persist) {
+        try {
+          localStorage.setItem(LEFT_PANEL_WIDTH_STORAGE_KEY, String(targetW));
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+    }
+
+    function initLeftPanelMouseResize() {
+      const resizer = document.getElementById('left-panel-resizer');
+      const panel = document.getElementById('left-editor-panel');
+      if (!resizer || !panel) return;
+
+      let savedWidth = null;
+      try {
+        const raw = localStorage.getItem(LEFT_PANEL_WIDTH_STORAGE_KEY);
+        if (raw && Number.isFinite(parseFloat(raw))) {
+          savedWidth = parseFloat(raw);
+        }
+      } catch (e) {
+        savedWidth = null;
+      }
+
+      if (window.innerWidth >= 1024) {
+        applyLeftPanelWidth(savedWidth || LEFT_PANEL_DEFAULT_WIDTH, false);
+      }
+
+      resizer.addEventListener('mousedown', (e) => {
+        if (e.button !== 0 || window.innerWidth < 1024) return;
+        e.preventDefault();
+
+        const startX = e.clientX;
+        const startWidth = panel.getBoundingClientRect().width;
+        let latestWidth = startWidth;
+
+        document.body.classList.add('resizing-left-panel');
+
+        const onMouseMove = (moveEvt) => {
+          const dx = moveEvt.clientX - startX;
+          const maxW = getLeftPanelMaxWidth();
+          latestWidth = Math.max(LEFT_PANEL_MIN_WIDTH, Math.min(maxW, startWidth + dx));
+          panel.style.width = `${Math.round(latestWidth)}px`;
+          panel.style.maxWidth = `${Math.round(latestWidth)}px`;
+        };
+
+        const onMouseUp = () => {
+          window.removeEventListener('mousemove', onMouseMove);
+          window.removeEventListener('mouseup', onMouseUp);
+          document.body.classList.remove('resizing-left-panel');
+          applyLeftPanelWidth(latestWidth, true);
+        };
+
+        window.addEventListener('mousemove', onMouseMove);
+        window.addEventListener('mouseup', onMouseUp);
+      });
+
+      resizer.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+        if (window.innerWidth < 1024) return;
+        applyLeftPanelWidth(LEFT_PANEL_DEFAULT_WIDTH, true);
+        showToast(`รีเซ็ตความกว้างบล็อกซ้ายเป็น ${LEFT_PANEL_DEFAULT_WIDTH}px แล้ว`, 'info');
+      });
+
+      window.addEventListener('resize', () => {
+        if (window.innerWidth >= 1024) {
+          const currentW = panel.style.width ? parseFloat(panel.style.width) : (savedWidth || LEFT_PANEL_DEFAULT_WIDTH);
+          applyLeftPanelWidth(currentW, false);
+        } else {
+          panel.style.width = '';
+          panel.style.maxWidth = '';
+        }
+        autoFitZoom();
+      });
+    }
 
     function normalizeCoordEntry(entry, fallback = {}) {
       const base = Object.assign(
@@ -1524,7 +1789,7 @@ Solution :
     let currentPdfDataUrl = '';
     let activeSavedPdfId = '';
     let activeGlobalPdfId = '';
-    let currentPrintScaleMode = '1.00';
+    let currentPrintScaleMode = '0.97';
 
     function isAutoSystemPreset(item) {
       if (!item || typeof item !== 'object') return false;
@@ -2039,32 +2304,6 @@ Solution :
         sidebarButtonsEl.innerHTML = globalBtnsHtml + localBtnsHtml;
       }
 
-      const topQuickButtonsEl = document.getElementById('top-quick-pdf-buttons');
-      if (topQuickButtonsEl) {
-        const allQuickItems = [
-          ...REPO_TEMPLATES.map(g => ({ id: g.id, label: g.shortLabel || g.name })),
-          ...localList.map(l => ({ id: l.id, label: l.name }))
-        ];
-        topQuickButtonsEl.innerHTML = allQuickItems.map(item => {
-          const isSelected = item.id === currentSelectedId;
-          return `
-            <button
-              type="button"
-              onclick="selectPdfById('${escapeHtml(item.id)}')"
-              aria-pressed="${isSelected}"
-              class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition cursor-pointer max-w-[160px] truncate ${
-                isSelected
-                  ? 'bg-emerald-500 text-slate-950 font-bold shadow-xs'
-                  : 'bg-slate-700 hover:bg-slate-600 text-slate-100 border border-slate-500/70'
-              }"
-              title="กดเพื่อเปิด ${escapeHtml(item.label)}"
-            >
-              ${escapeHtml(item.label)}
-            </button>
-          `;
-        }).join('');
-      }
-
       const countEl = document.getElementById('saved-pdf-count');
       const listEl = document.getElementById('saved-pdf-list');
       if (countEl) countEl.textContent = `${localList.length} ไฟล์`;
@@ -2532,7 +2771,6 @@ Solution :
         const a4Rect = a4El.getBoundingClientRect();
         if (!a4Rect.width || !a4Rect.height) return;
 
-        // If not in explicit draw mode, clicking empty canvas deselects current field
         if (!isDrawFieldMode) {
           if (selectedFieldKey) {
             selectedFieldKey = null;
@@ -2654,7 +2892,7 @@ Solution :
                 oninput="updateCustomFieldValue('${escapeHtml(field.id)}', this.value)"
                 placeholder="กรอกข้อมูลในช่องนี้..."
                 style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;"
-                class="w-full rounded-lg border border-slate-300 bg-slate-50/70 focus:bg-white pl-2.5 pr-7 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none"
+                class="aligned-input-control w-full rounded-lg border border-slate-300 bg-slate-50/70 focus:bg-white pl-2.5 pr-7 py-1 text-xs focus:ring-2 focus:ring-sky-500 outline-none"
               />
               <button
                 type="button"
@@ -2707,7 +2945,7 @@ Solution :
 
         const isTextarea = el.tagName.toLowerCase() === 'textarea';
         const wrapper = document.createElement('div');
-        wrapper.className = 'relative flex items-center';
+        wrapper.className = 'relative flex items-center w-full';
 
         const parent = el.parentNode;
         if (!parent) return;
@@ -2759,11 +2997,11 @@ Solution :
       if (Number.isFinite(numeric) && numeric >= 0.5 && numeric <= 1.2) {
         return numeric;
       }
-      return 1.00;
+      return 0.97;
     }
 
     function applyPrintScale(mode) {
-      currentPrintScaleMode = mode || '1.00';
+      currentPrintScaleMode = mode || '0.97';
       const numericScale = resolvePrintScaleValue(currentPrintScaleMode);
       document.documentElement.style.setProperty('--print-scale', String(numericScale));
       document.documentElement.style.setProperty('--print-offset-x', '0mm');
@@ -3524,6 +3762,49 @@ Solution :
       return formData[key] || '';
     }
 
+    function openStartupNoticeModal() {
+      const modal = document.getElementById('startup-notice-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    function closeStartupNoticeModal() {
+      const modal = document.getElementById('startup-notice-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+    }
+
+    function closeWebPage() {
+      closeStartupNoticeModal();
+      try {
+        window.open('', '_self');
+        window.close();
+      } catch (e) {
+        // Ignore close errors if blocked by browser security policy
+      }
+      setTimeout(() => {
+        if (!window.closed) {
+          try {
+            window.location.replace('about:blank');
+          } catch (err) {
+            window.location.href = 'about:blank';
+          }
+        }
+      }, 80);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('startup-notice-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+          closeStartupNoticeModal();
+        }
+      }
+    });
+
     function syncCanvasActionPill() {
       const pillEl = document.getElementById('canvas-field-action-pill');
       const pillLabelEl = document.getElementById('canvas-pill-label');
@@ -3706,7 +3987,6 @@ Solution :
           return;
         }
 
-        // Double-click any field directly on the PDF sheet to edit its text inline
         el.addEventListener('dblclick', (e) => {
           if (isDrawFieldMode) return;
           if (e.target && e.target.closest && (
@@ -4413,6 +4693,8 @@ Solution :
     // Boot Application & Automatically Load PDF + JSON from GitHub Pages Folder
     window.addEventListener('DOMContentLoaded', async () => {
       try {
+        openStartupNoticeModal();
+        initLeftPanelMouseResize();
         ensurePdfJsReady();
         enhanceStandardInputsWithClearButton();
         loadCustomFieldsFromStorage();
@@ -4422,7 +4704,7 @@ Solution :
           lucide.createIcons();
         }
 
-        const savedScaleMode = localStorage.getItem(PRINT_SCALE_STORAGE_KEY) || '1.00';
+        const savedScaleMode = localStorage.getItem(PRINT_SCALE_STORAGE_KEY) || '0.97';
         applyPrintScale(savedScaleMode);
 
         loadSavedPositionsFromStorage();
