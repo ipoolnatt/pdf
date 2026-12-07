@@ -4417,24 +4417,8 @@ Solution :
       return formData[key] || '';
     }
 
-    function openStartupNoticeModal(options = {}) {
-      const { markAsShown = false } = options;
-      const modal = document.getElementById('startup-notice-modal');
-      if (!modal) return;
-      modal.classList.remove('hidden');
-      if (markAsShown) {
-        try {
-          localStorage.setItem(STARTUP_NOTICE_SHOWN_KEY, '1');
-        } catch (e) {
-          // Ignore storage errors
-        }
-      }
-      if (window.lucide && typeof lucide.createIcons === 'function') {
-        lucide.createIcons();
-      }
-    }
-
-    function hasShownStartupNoticeBefore() {
+    // Tracks whether the startup notice popup has been shown on the very first open of the web page.
+    function hasShownStartupNoticeOnFirstOpen() {
       try {
         return localStorage.getItem(STARTUP_NOTICE_SHOWN_KEY) === '1';
       } catch (e) {
@@ -4442,12 +4426,29 @@ Solution :
       }
     }
 
-    function closeStartupNoticeModal() {
+    function markStartupNoticeShownOnFirstOpen() {
       try {
         localStorage.setItem(STARTUP_NOTICE_SHOWN_KEY, '1');
       } catch (e) {
         // Ignore storage errors
       }
+    }
+
+    function openStartupNoticeModal(options = {}) {
+      const { markAsShown = false } = options;
+      const modal = document.getElementById('startup-notice-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      if (markAsShown) {
+        markStartupNoticeShownOnFirstOpen();
+      }
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    function closeStartupNoticeModal() {
+      markStartupNoticeShownOnFirstOpen();
       const modal = document.getElementById('startup-notice-modal');
       if (!modal) return;
       modal.classList.add('hidden');
@@ -4879,109 +4880,70 @@ Solution :
         norm[prop] = val;
       } else {
         const num = parseFloat(val);
+        if (!Number.isFinite(num)) return;
         if (prop === 'widthMm' || prop === 'heightMm') {
-          norm[prop] = Number.isFinite(num) && num > 0 ? +num.toFixed(1) : 0;
+          norm[prop] = num > 0 ? +num.toFixed(1) : 0;
         } else {
-          norm[prop] = Number.isFinite(num) ? +num.toFixed(1) : 0;
+          norm[prop] = num;
         }
       }
       customCoords[selectedFieldKey] = norm;
+      syncAlignmentInspectorButtons(norm.alignX, norm.alignY);
       if (prop === 'size') {
         syncGlobalFontSizeControls(norm.size);
       }
-      syncAlignmentInspectorButtons(norm.alignX, norm.alignY);
       renderCustomDraggableLayer();
       localStorage.setItem('hp_cso_layout_preset_v3', JSON.stringify(customCoords));
     }
 
     function fitSelectedFieldToText() {
       if (!selectedFieldKey || !customCoords[selectedFieldKey]) {
-        showToast('กรุณาคลิกเลือกช่องข้อความบนใบงานก่อน', 'warning');
+        showToast('กรุณาคลิกเลือกข้อความบนใบงานก่อนครับ', 'warning');
         return;
       }
-
       const norm = normalizeCoordEntry(customCoords[selectedFieldKey], DEFAULT_COORDS[selectedFieldKey] || { label: selectedFieldKey });
-      const a4El = document.getElementById('a4-canvas');
-      const fieldEl = document.querySelector(`.draggable-field[data-coord-key="${selectedFieldKey}"]`);
-      const textSpan = fieldEl ? fieldEl.querySelector('.field-text-span') : null;
-
-      if (!a4El || !fieldEl || !textSpan) {
-        norm.widthMm = 0;
-        norm.heightMm = 0;
-        customCoords[selectedFieldKey] = norm;
-        renderCustomDraggableLayer();
-        syncInspectorInputsFromKey(selectedFieldKey);
-        localStorage.setItem('hp_cso_layout_preset_v3', JSON.stringify(customCoords));
-        showToast('ปรับกรอบให้พอดีกับข้อความแล้ว', 'success');
-        return;
-      }
-
-      const a4Rect = a4El.getBoundingClientRect();
-      if (!a4Rect.width || !a4Rect.height) return;
-
-      const pxPerMmX = a4Rect.width / A4_WIDTH_MM;
-      const pxPerMmY = a4Rect.height / A4_HEIGHT_MM;
-
-      const prevWidth = fieldEl.style.width;
-      const prevHeight = fieldEl.style.height;
-      const prevDisplay = fieldEl.style.display;
-      fieldEl.style.width = 'auto';
-      fieldEl.style.height = 'auto';
-      fieldEl.style.display = 'inline-block';
-
-      const spanRect = textSpan.getBoundingClientRect();
-      const computed = window.getComputedStyle(fieldEl);
-      const padX = (parseFloat(computed.paddingLeft) || 0) + (parseFloat(computed.paddingRight) || 0) + 4;
-      const padY = (parseFloat(computed.paddingTop) || 0) + (parseFloat(computed.paddingBottom) || 0) + 2;
-
-      const measuredWidthMm = Math.max(6, Math.min(A4_WIDTH_MM - norm.x, +((spanRect.width + padX) / pxPerMmX).toFixed(1)));
-      const measuredHeightMm = Math.max(5, Math.min(A4_HEIGHT_MM - norm.y, +((spanRect.height + padY) / pxPerMmY).toFixed(1)));
-
-      fieldEl.style.width = prevWidth;
-      fieldEl.style.height = prevHeight;
-      fieldEl.style.display = prevDisplay;
-
-      norm.widthMm = measuredWidthMm;
-      norm.heightMm = measuredHeightMm;
+      norm.widthMm = 0;
+      norm.heightMm = 0;
+      norm.alignX = 'left';
+      norm.alignY = 'top';
       customCoords[selectedFieldKey] = norm;
-
-      renderCustomDraggableLayer();
       syncInspectorInputsFromKey(selectedFieldKey);
+      renderCustomDraggableLayer();
       localStorage.setItem('hp_cso_layout_preset_v3', JSON.stringify(customCoords));
-      showToast(`ปรับกรอบ "${norm.label}" ให้พอดีกับข้อความ (${measuredWidthMm} × ${measuredHeightMm} mm) แล้ว`, 'success');
+      showToast(`จัดกรอบ "${norm.label}" ให้พอดีกับข้อความอัตโนมัติแล้ว`, 'success');
     }
 
     function centerSelectedFieldInBox() {
       if (!selectedFieldKey || !customCoords[selectedFieldKey]) {
-        showToast('กรุณาคลิกเลือกช่องข้อความบนใบงานก่อน', 'warning');
+        showToast('กรุณาคลิกเลือกข้อความบนใบงานก่อนครับ', 'warning');
         return;
       }
       const norm = normalizeCoordEntry(customCoords[selectedFieldKey], DEFAULT_COORDS[selectedFieldKey] || { label: selectedFieldKey });
       if (norm.widthMm <= 0) {
-        norm.widthMm = 60;
+        norm.widthMm = 50;
       }
       if (norm.heightMm <= 0) {
-        norm.heightMm = 14;
+        norm.heightMm = 12;
       }
       norm.alignX = 'center';
       norm.alignY = 'center';
       customCoords[selectedFieldKey] = norm;
-      renderCustomDraggableLayer();
       syncInspectorInputsFromKey(selectedFieldKey);
+      renderCustomDraggableLayer();
       localStorage.setItem('hp_cso_layout_preset_v3', JSON.stringify(customCoords));
-      showToast(`จัดข้อความ "${norm.label}" ให้อยู่กึ่งกลางกรอบทั้งแกน X และ Y แล้ว`, 'success');
+      showToast(`จัดข้อความ "${norm.label}" ให้อยู่กึ่งกลางกรอบทั้งแนวนอนและแนวตั้งแล้ว`, 'success');
     }
 
     function resetCustomPositions() {
       customCoords = JSON.parse(JSON.stringify(DEFAULT_COORDS));
       syncAllCustomFieldCoords();
       localStorage.removeItem('hp_cso_layout_preset_v3');
-      syncGlobalFontSizeControls(getRepresentativeFontSizePt());
-      renderCustomDraggableLayer();
       if (selectedFieldKey && customCoords[selectedFieldKey]) {
         selectFieldForInspector(selectedFieldKey);
       }
-      showToast('รีเซ็ตตำแหน่งข้อความกลับเป็นค่าเริ่มต้นแล้ว', 'info');
+      syncGlobalFontSizeControls(getRepresentativeFontSizePt());
+      renderCustomDraggableLayer();
+      showToast('รีเซ็ตตำแหน่งข้อความกลับสู่ค่าเริ่มต้นแล้ว', 'info');
     }
 
     function saveLayoutPreset() {
@@ -4992,154 +4954,180 @@ Solution :
     function loadLayoutPreset() {
       const saved = localStorage.getItem('hp_cso_layout_preset_v3');
       if (saved) {
-        customCoords = normalizeCoordsObject(JSON.parse(saved));
-        syncAllCustomFieldCoords();
-        syncGlobalFontSizeControls(getRepresentativeFontSizePt());
-        renderCustomDraggableLayer();
-        if (selectedFieldKey && customCoords[selectedFieldKey]) {
-          selectFieldForInspector(selectedFieldKey);
+        try {
+          customCoords = normalizeCoordsObject(JSON.parse(saved));
+          syncAllCustomFieldCoords();
+          if (selectedFieldKey && customCoords[selectedFieldKey]) {
+            selectFieldForInspector(selectedFieldKey);
+          }
+          syncGlobalFontSizeControls(getRepresentativeFontSizePt());
+          renderCustomDraggableLayer();
+          showToast('โหลดตำแหน่งข้อความด่วนที่บันทึกไว้แล้ว', 'success');
+        } catch (e) {
+          showToast('ไม่สามารถโหลดตำแหน่งที่บันทึกไว้ได้', 'warning');
         }
-        showToast('โหลดตำแหน่งข้อความด่วนเรียบร้อยแล้ว', 'success');
       } else {
-        showToast('ยังไม่มีตำแหน่งด่วนที่บันทึกไว้', 'warning');
+        showToast('ยังไม่มีตำแหน่งด่วนที่บันทึกไว้', 'info');
       }
     }
 
-    function parseRawText(options = {}) {
-      const { silent = false, sourceLabel = 'Smart Text Parser' } = options;
-      const raw = document.getElementById('raw-text-input').value || '';
+    // =========================================================================
+    // SMART TEXT PARSER ENGINE
+    // =========================================================================
+    function parseRawText() {
+      const rawInputEl = document.getElementById('raw-text-input');
+      const raw = rawInputEl ? rawInputEl.value : '';
       const useFullAddress = document.getElementById('opt-full-address').checked;
-      const parseStamp = Date.now();
+      const parseTimestamp = Date.now();
 
-      if (!raw.trim()) {
-        if (!silent) showToast('กรุณาวางข้อความสรุปงานก่อนกดดึงข้อมูล', 'warning');
+      if (!raw || !raw.trim()) {
+        showToast('กรุณาวางข้อความสรุปงานก่อนกดดึงข้อมูล', 'warning');
         return;
       }
 
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
-      const getVal = (patterns) => {
+      const lines = raw.split(/\r?\n/).map(l => l.trim());
+      const nonEmptyLines = lines.filter(l => l.length > 0);
+
+      const extractField = (patterns) => {
         for (const pat of patterns) {
-          for (const line of lines) {
-            const match = line.match(pat);
-            if (match && match[1] !== undefined) {
-              return match[1].trim();
-            }
+          const rx = new RegExp(pat, 'im');
+          const m = raw.match(rx);
+          if (m && m[1] !== undefined) {
+            return m[1].trim();
           }
         }
         return '';
       };
 
-      const project = getVal([/^Project\s*:\s*(.+)$/i]);
-      let caseNo = getVal([/^(?:Case\s*(?:ID|No)|Incident\s*(?:ID|No))\s*:\s*(.+)$/i]);
-      if (!caseNo) {
-        for (const line of lines) {
-          if (/^\d{8,}$/.test(line)) {
-            caseNo = line;
-            break;
-          }
+      const project = extractField([
+        `Project\\s*[:：]\\s*([^\\r\\n]+)`
+      ]);
+
+      let caseMain = '';
+      for (const line of nonEmptyLines) {
+        if (/^\d{8,14}$/.test(line)) {
+          caseMain = line;
+          break;
         }
       }
-      const subNo = getVal([/^Sub\s*:\s*(.+)$/i]);
-      const csoNo = getVal([/^(?:Cso\s*No|Customer\s*ID|CSO)\s*:\s*(.+)$/i]);
-      const siteName = getVal([/^Site\s*Name\s*:\s*(.+)$/i]);
-      const siteAddress = getVal([/^Site\s*Address\s*:\s*(.+)$/i]);
-      const custName = getVal([/^(?:Customer\s*Name|Contact\s*Person)\s*:\s*(.+)$/i]);
-      const custTel = getVal([/^(?:Customer\s*Tel|Tel|Phone)\s*:\s*(.+)$/i]);
-      const prodDesc = getVal([/^Product\s*Description\s*:\s*(.+)$/i, /^Product\s*Name\s*:\s*(.+)$/i]);
-      const serial = getVal([/^(?:Serial|Serial\s*No|S\/N)\s*:\s*(.+)$/i]);
-      const reqDate = getVal([/^(?:Req\.?\s*Date|Received\s*Date|Date)\s*:\s*(.+)$/i]);
-      const reqTime = getVal([/^(?:Req\.?\s*Time|Received\s*Time|Time)\s*:\s*(.+)$/i]);
-      const caseTitle = getVal([/^(?:Case\s*Title|Problem\s*Description|Problem)\s*:\s*(.+)$/i]);
-
-      const parsedParts = [];
-      const partLineRegex = /^\d+\)\s*([A-Za-z0-9#\-_.\/]+)\s*(?:\(\s*([^)]+)\s*\))?/;
-      for (const line of lines) {
-        const m = line.match(partLineRegex);
-        if (m) {
-          parsedParts.push({
-            partNo: (m[1] || '').trim(),
-            repairClass: '',
-            failureCode: '',
-            defectSn: (m[2] || '').trim(),
-            newSn: '',
-            qty: '1',
-            unitPrice: '',
-            amount: ''
-          });
-        }
+      if (!caseMain) {
+        caseMain = extractField([
+          `(?:Case\\s*ID|Incident\\s*ID|Ticket\\s*No)\\s*[:：]\\s*([A-Za-z0-9\\-_]+)`
+        ]);
       }
 
-      if (project) {
-        formData.customerName = project;
-        markFieldAsUpdated('customerName', parseStamp);
-      }
-      if (custName) {
-        formData.contactPerson = custName;
-        markFieldAsUpdated('contactPerson', parseStamp);
-      }
-      if (custTel) {
-        formData.tel = custTel;
-        markFieldAsUpdated('tel', parseStamp);
+      const subNo = extractField([
+        `Sub\\s*[:：]\\s*([A-Za-z0-9\\-_]+)`
+      ]);
+
+      const combinedCaseId = caseMain
+        ? (subNo ? `${caseMain}-${subNo}` : caseMain)
+        : (subNo || '');
+
+      const csoNo = extractField([
+        `Cso\\s*No\\s*[:：]\\s*([A-Za-z0-9\\-_]+)`,
+        `CSO\\s*(?:No\\.?|#)?\\s*[:：]?\\s*([A-Za-z0-9\\-_]+)`
+      ]);
+
+      const siteName = extractField([
+        `Site\\s*Name\\s*[:：]\\s*([^\\r\\n]+)`
+      ]);
+
+      const siteAddress = extractField([
+        `Site\\s*Address\\s*[:：]\\s*([^\\r\\n]+)`
+      ]);
+
+      let customerName = project || '';
+      if (!customerName && siteName) {
+        customerName = siteName.split(/\s+/)[0];
       }
 
+      let customerAddress = '';
       if (useFullAddress) {
-        const fullAddr = [siteName, siteAddress].filter(Boolean).join('\n');
-        if (fullAddr) {
-          formData.customerAddress = fullAddr;
-          markFieldAsUpdated('customerAddress', parseStamp);
-        }
+        customerAddress = [siteName, siteAddress].filter(Boolean).join(' ');
       } else {
-        const shortAddr = siteName || siteAddress;
-        if (shortAddr) {
-          formData.customerAddress = shortAddr;
-          markFieldAsUpdated('customerAddress', parseStamp);
+        customerAddress = siteName || siteAddress || '';
+      }
+
+      const contactPerson = extractField([
+        `Customer\\s*Name\\s*[:：]\\s*([^\\r\\n]+)`,
+        `Contact\\s*(?:Person)?\\s*[:：]\\s*([^\\r\\n]+)`
+      ]);
+
+      const tel = extractField([
+        `Customer\\s*Tel\\s*[:：]\\s*([^\\r\\n]+)`,
+        `Tel(?:ephone)?\\s*[:：]\\s*([^\\r\\n]+)`
+      ]);
+
+      const productDesc = extractField([
+        `Product\\s*Description\\s*[:：]\\s*([^\\r\\n]+)`
+      ]);
+      const productName = extractField([
+        `Product\\s*Name\\s*[:：]\\s*([^\\r\\n]+)`
+      ]);
+      const productModel = productDesc || productName || '';
+
+      const serialNo = extractField([
+        `Serial(?:\\s*No\\.?)?\\s*[:：]\\s*([A-Za-z0-9\\-_/#]+)`
+      ]);
+
+      const receivedDate = extractField([
+        `Req\\.?\\s*Date\\s*[:：]\\s*([0-9]{1,2}[\\/\\-][0-9]{1,2}[\\/\\-][0-9]{2,4})`,
+        `Received\\s*Date\\s*[:：]\\s*([0-9]{1,2}[\\/\\-][0-9]{1,2}[\\/\\-][0-9]{2,4})`
+      ]);
+
+      let receivedTime = extractField([
+        `Req\\.?\\s*Time\\s*[:：]\\s*([0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?)`,
+        `Received\\s*Time\\s*[:：]\\s*([0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?)`
+      ]);
+      if (receivedTime && receivedTime.split(':').length === 3) {
+        receivedTime = receivedTime.split(':').slice(0, 2).join(':');
+      }
+
+      const problemDesc = extractField([
+        `Case\\s*Title\\s*[:：]\\s*([^\\r\\n]+)`,
+        `Problem\\s*(?:Description|Detail)?\\s*[:：]\\s*([^\\r\\n]+)`
+      ]);
+
+      const partLine = extractField([
+        `==Part\\s*Recommend==\\s*[\\r\\n]+\\s*1\\)\\s*([^\\r\\n]+)`
+      ]);
+      let partNo = '';
+      if (partLine) {
+        partNo = partLine.split(/\s{2,}|\(/)[0].trim();
+      }
+
+      const parsedFieldsMap = {
+        customerName,
+        contactPerson,
+        tel,
+        customerAddress,
+        caseId: combinedCaseId,
+        customerId: csoNo,
+        receivedDate,
+        receivedTime,
+        productModel,
+        serialNo,
+        problemDesc
+      };
+
+      Object.entries(parsedFieldsMap).forEach(([fieldKey, val]) => {
+        if (val) {
+          formData[fieldKey] = val;
+          markFieldAsUpdated(fieldKey, parseTimestamp);
         }
+      });
+
+      if (partNo) {
+        formData.partRows[0].partNo = partNo;
+        if (!formData.partRows[0].qty) formData.partRows[0].qty = '1';
+        markFieldAsUpdated('partRows', parseTimestamp);
       }
 
-      if (caseNo) {
-        formData.caseId = subNo ? `${caseNo}-${subNo}` : caseNo;
-        markFieldAsUpdated('caseId', parseStamp);
-      }
-      if (csoNo) {
-        formData.customerId = csoNo;
-        markFieldAsUpdated('customerId', parseStamp);
-      }
-      if (reqDate) {
-        formData.receivedDate = reqDate;
-        markFieldAsUpdated('receivedDate', parseStamp);
-      }
-      if (reqTime) {
-        formData.receivedTime = reqTime;
-        markFieldAsUpdated('receivedTime', parseStamp);
-      }
-      if (prodDesc) {
-        formData.productModel = prodDesc;
-        markFieldAsUpdated('productModel', parseStamp);
-      }
-      if (serial) {
-        formData.serialNo = serial;
-        markFieldAsUpdated('serialNo', parseStamp);
-      }
-      if (caseTitle) {
-        formData.problemDesc = caseTitle;
-        markFieldAsUpdated('problemDesc', parseStamp);
-      }
-
-      if (parsedParts.length > 0) {
-        while (parsedParts.length < 4) {
-          parsedParts.push({ partNo: '', repairClass: '', failureCode: '', defectSn: '', newSn: '', qty: '', unitPrice: '', amount: '' });
-        }
-        formData.partRows = parsedParts.slice(0, 4);
-        markFieldAsUpdated('partRows', parseStamp);
-      }
-
-      markFieldAsUpdated('rawTextInput', parseStamp);
       syncFormInputsFromData();
       persistFormSnapshotToStorage();
       renderAll();
-      if (!silent) {
-        showToast(`ดึงข้อมูลจาก${sourceLabel}ลงใบงานเรียบร้อยแล้ว`, 'success');
-      }
+      showToast('ดึงข้อมูลลงใบงานสำเร็จแล้ว!', 'success');
     }
 
     function syncFormInputsFromData() {
@@ -5161,33 +5149,37 @@ Solution :
           markFieldAsUpdated(field, Date.now());
           updateClearButtonVisibilityForId(field, el.value);
           persistFormSnapshotToStorage();
-          renderAll();
+          renderCustomDraggableLayer();
         };
         el.addEventListener('input', handler);
         el.addEventListener('change', handler);
       });
 
-      const rawEl = document.getElementById('raw-text-input');
-      if (rawEl) {
+      const rawTextEl = document.getElementById('raw-text-input');
+      if (rawTextEl) {
         const rawHandler = () => {
           markFieldAsUpdated('rawTextInput', Date.now());
           persistFormSnapshotToStorage();
         };
-        rawEl.addEventListener('input', rawHandler);
-        rawEl.addEventListener('change', rawHandler);
+        rawTextEl.addEventListener('input', rawHandler);
+        rawTextEl.addEventListener('change', rawHandler);
       }
     }
 
     function renderAll() {
       renderCustomDraggableLayer();
-      syncCanvasActionPill();
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
     }
 
     function loadSampleData() {
-      const sampleStamp = Date.now();
-      document.getElementById('raw-text-input').value = DEFAULT_RAW_TEXT;
-      markFieldAsUpdated('rawTextInput', sampleStamp);
-
+      const stamp = Date.now();
+      const rawEl = document.getElementById('raw-text-input');
+      if (rawEl) {
+        rawEl.value = DEFAULT_RAW_TEXT;
+        markFieldAsUpdated('rawTextInput', stamp);
+      }
       formData = {
         formNo: '548284',
         customerName: 'GSB',
@@ -5228,11 +5220,8 @@ Solution :
           { partNo: '', repairClass: '', failureCode: '', defectSn: '', newSn: '', qty: '', unitPrice: '', amount: '' }
         ]
       };
-
-      Object.keys(formData).forEach((k) => {
-        if (k !== 'customFields') markFieldAsUpdated(k, sampleStamp);
-      });
-
+      Object.keys(formData).forEach((k) => markFieldAsUpdated(k, stamp));
+      syncAllCustomFieldCoords();
       syncFormInputsFromData();
       renderCustomFieldsUI();
       persistFormSnapshotToStorage();
@@ -5241,52 +5230,28 @@ Solution :
     }
 
     function clearAllData() {
-      const clearStamp = Date.now();
-      document.getElementById('raw-text-input').value = '';
-      markFieldAsUpdated('rawTextInput', clearStamp);
-      formData = {
-        formNo: '',
-        customerName: '',
-        contactPerson: '',
-        tel: '',
-        ext: '',
-        fax: '',
-        customerAddress: '',
-        caseId: '',
-        workOrderId: '',
-        customerId: '',
-        receivedDate: '',
-        receivedTime: '',
-        productModel: '',
-        serialNo: '',
-        problemDesc: '',
-        arrivalDT: '',
-        startDT: '',
-        fixedDT: '',
-        finishDT: '',
-        solution: '',
-        jobStatus: 'none',
-        primaryEmail: '',
-        customerSignName: '',
-        customerSignDate: '',
-        engineerSignName: '',
-        engineerSignDate: '',
-        grandTotalLetter: '',
-        customFields: [],
-        laborRows: [
-          { engName: '', engId: '', orderType: '', travelHr: '', serviceHr: '', unitPrice: '', amount: '' },
-          { engName: '', engId: '', orderType: '', travelHr: '', serviceHr: '', unitPrice: '', amount: '' }
-        ],
-        partRows: [
-          { partNo: '', repairClass: '', failureCode: '', defectSn: '', newSn: '', qty: '', unitPrice: '', amount: '' },
-          { partNo: '', repairClass: '', failureCode: '', defectSn: '', newSn: '', qty: '', unitPrice: '', amount: '' },
-          { partNo: '', repairClass: '', failureCode: '', defectSn: '', newSn: '', qty: '', unitPrice: '', amount: '' },
-          { partNo: '', repairClass: '', failureCode: '', defectSn: '', newSn: '', qty: '', unitPrice: '', amount: '' }
-        ]
-      };
-      Object.keys(formData).forEach((k) => markFieldAsUpdated(k, clearStamp));
-      persistCustomFieldsToStorage();
+      const stamp = Date.now();
+      const rawEl = document.getElementById('raw-text-input');
+      if (rawEl) {
+        rawEl.value = '';
+        markFieldAsUpdated('rawTextInput', stamp);
+      }
+      Object.keys(formData).forEach(key => {
+        if (key === 'customFields') {
+          formData[key] = [];
+        } else if (Array.isArray(formData[key])) {
+          formData[key].forEach(row => {
+            Object.keys(row).forEach(col => row[col] = '');
+          });
+        } else if (key === 'jobStatus') {
+          formData[key] = 'none';
+        } else {
+          formData[key] = '';
+        }
+        markFieldAsUpdated(key, stamp);
+      });
       syncAllCustomFieldCoords();
+      persistCustomFieldsToStorage();
       syncFormInputsFromData();
       renderCustomFieldsUI();
       persistFormSnapshotToStorage();
@@ -5295,195 +5260,205 @@ Solution :
     }
 
     function printFullForm() {
-      document.getElementById('a4-canvas').classList.remove('overlay-only-mode');
-      window.print();
+      applyPrintScale(currentPrintScaleMode);
+      document.body.classList.remove('overlay-only-mode');
+      setTimeout(() => {
+        window.print();
+      }, 120);
     }
 
     function printOverlayOnly() {
-      const canvas = document.getElementById('a4-canvas');
-      canvas.classList.add('overlay-only-mode');
-      showToast('โหมดพิมพ์เฉพาะข้อความ (ซ่อนฟอร์มและพื้นหลัง)', 'info');
-      window.print();
+      applyPrintScale(currentPrintScaleMode);
+      document.body.classList.add('overlay-only-mode');
+      showToast('โหมดพิมพ์เฉพาะข้อความ (Overlay): ซ่อนพื้นหลังฟอร์มอัตโนมัติ', 'info');
       setTimeout(() => {
-        canvas.classList.remove('overlay-only-mode');
-      }, 1000);
-    }
-
-    function changeZoom(delta) {
-      setZoom(+(currentZoom + delta).toFixed(2));
-    }
-
-    function setActualA4Zoom() {
-      setZoom(1.00);
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove('overlay-only-mode');
+        }, 500);
+      }, 150);
     }
 
     function setZoom(val) {
       currentZoom = Math.max(0.4, Math.min(2.0, +val.toFixed(2)));
-      const sheet = document.getElementById('a4-canvas');
+      const canvas = document.getElementById('a4-canvas');
       const stage = document.getElementById('a4-stage');
+      const label = document.getElementById('zoom-level-label');
       const { widthPx: baseA4WidthPx, heightPx: baseA4HeightPx } = getActualA4PixelDimensions();
 
-      if (sheet) {
-        sheet.style.transform = `scale(${currentZoom})`;
+      if (canvas) {
+        canvas.style.width = `${A4_WIDTH_MM}mm`;
+        canvas.style.height = `${A4_HEIGHT_MM}mm`;
+        canvas.style.transform = `scale(${currentZoom})`;
       }
       if (stage) {
         stage.style.width = `${Math.round(baseA4WidthPx * currentZoom)}px`;
         stage.style.height = `${Math.round(baseA4HeightPx * currentZoom)}px`;
       }
-      const zoomLabel = document.getElementById('zoom-level-label');
-      if (zoomLabel) {
-        zoomLabel.textContent = `${Math.round(currentZoom * 100)}%`;
+      if (label) {
+        label.textContent = `${Math.round(currentZoom * 100)}%`;
       }
+    }
+
+    function changeZoom(delta) {
+      setZoom(currentZoom + delta);
+    }
+
+    function setActualA4Zoom() {
+      setZoom(1.00);
+      showToast('แสดงขนาดจริง A4 (210 × 297 mm / 100%)', 'info');
     }
 
     function autoFitZoom() {
       const wrapper = document.getElementById('preview-wrapper');
       if (!wrapper) return;
-      const { widthPx: baseA4WidthPx } = getActualA4PixelDimensions();
       const availWidth = wrapper.clientWidth - 48;
-      if (availWidth > 120 && baseA4WidthPx > 0) {
-        const fitScale = Math.min(1.0, Math.max(0.4, +(availWidth / baseA4WidthPx).toFixed(2)));
-        setZoom(fitScale);
-      } else {
-        setZoom(1.00);
-      }
+      const { widthPx: a4WidthPx } = getActualA4PixelDimensions();
+      const fit = Math.min(1.0, Math.max(0.45, availWidth / a4WidthPx));
+      setZoom(fit);
     }
 
-    function showToast(msg, type = 'info') {
+    function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
+      if (!container) return;
       const colors = {
         success: 'bg-emerald-600 text-white',
         warning: 'bg-amber-500 text-slate-950',
         info: 'bg-slate-800 text-white'
       };
       const toast = document.createElement('div');
-      toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300`;
-      toast.textContent = msg;
+      toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 pointer-events-auto transition-all duration-300`;
+      toast.textContent = message;
       container.appendChild(toast);
+
       setTimeout(() => {
         toast.style.opacity = '0';
-        toast.style.transform = 'translateY(10px)';
+        toast.style.transform = 'translateY(8px)';
         setTimeout(() => toast.remove(), 300);
-      }, 2800);
+      }, 3200);
     }
 
     function escapeHtml(str) {
+      if (!str) return '';
       return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
     }
 
-    window.addEventListener('message', (event) => {
-      const data = event?.data;
-      if (!data || typeof data !== 'object') return;
-      if (data.type === 'AITT_LOGNOTE_DATA' && typeof data.lognote === 'string' && data.lognote.trim()) {
-        const rawEl = document.getElementById('raw-text-input');
-        if (rawEl) {
-          rawEl.value = data.lognote.trim();
-          markFieldAsUpdated('rawTextInput', Date.now());
-        }
-        parseRawText({ silent: false, sourceLabel: 'aitt.netlify.app (LOGNOTE)' });
-        try { window.focus(); } catch (e) {}
-      }
-    });
-
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
     window.addEventListener('DOMContentLoaded', async () => {
-      if (window.lucide && typeof lucide.createIcons === 'function') {
-        lucide.createIcons();
+      // Only show the startup notice popup on the very first time the web page is opened
+      const isFirstOpen = !hasShownStartupNoticeOnFirstOpen();
+      if (isFirstOpen) {
+        openStartupNoticeModal({ markAsShown: true });
       }
-      initLeftPanelMouseResize();
-      initCanvasMouseDrawToAdd();
-      enhanceStandardInputsWithClearButton();
-      if (window.lucide && typeof lucide.createIcons === 'function') {
-        lucide.createIcons();
+
+      const bmLink = document.getElementById('aitt-bookmarklet-link');
+      if (bmLink) {
+        bmLink.setAttribute('href', buildAittBookmarkletCode());
       }
-      bindFormInputListeners();
 
-      const savedPrintScale = localStorage.getItem(PRINT_SCALE_STORAGE_KEY) || '0.97';
-      applyPrintScale(savedPrintScale);
+      window.addEventListener('message', (event) => {
+        if (event && event.data && event.data.type === 'AITT_LOGNOTE_DATA' && typeof event.data.lognote === 'string') {
+          const incomingMsg = event.data.lognote.trim();
+          if (incomingMsg) {
+            const rawEl = document.getElementById('raw-text-input');
+            if (rawEl) {
+              rawEl.value = incomingMsg;
+              markFieldAsUpdated('rawTextInput', Date.now());
+            }
+            parseRawText();
+            showToast('รับข้อมูล LOGNOTE จากหน้าเว็บ AITT และกรอกลงใบงานเรียบร้อยแล้ว!', 'success');
+          }
+        }
+      });
 
-      loadSavedPositionsFromStorage();
-      renderSavedPositionsUI();
+      const incomingLognote = extractIncomingLognoteFromUrl();
 
-      const savedPreset = localStorage.getItem('hp_cso_layout_preset_v3');
-      if (savedPreset) {
+      const savedCoords = localStorage.getItem('hp_cso_layout_preset_v3');
+      if (savedCoords) {
         try {
-          customCoords = normalizeCoordsObject(JSON.parse(savedPreset));
+          customCoords = normalizeCoordsObject(JSON.parse(savedCoords));
         } catch (e) {
           customCoords = JSON.parse(JSON.stringify(DEFAULT_COORDS));
         }
-      } else {
-        customCoords = JSON.parse(JSON.stringify(DEFAULT_COORDS));
       }
 
       loadCustomFieldsFromStorage();
-      renderCustomFieldsUI();
+      normalizeAllCoords();
+      loadSavedPositionsFromStorage();
+      renderSavedPositionsUI();
 
-      const incomingLognote = extractIncomingLognoteFromUrl();
-      const restoredSnap = restoreUnchangedInputsFromSnapshot({
+      let savedPrintScale = '0.97';
+      try {
+        const storedScale = localStorage.getItem(PRINT_SCALE_STORAGE_KEY);
+        if (storedScale) savedPrintScale = storedScale;
+      } catch (e) {
+        savedPrintScale = '0.97';
+      }
+      applyPrintScale(savedPrintScale);
+
+      const restoredSnapshot = restoreUnchangedInputsFromSnapshot({
         incomingLognote,
         defaultRawText: DEFAULT_RAW_TEXT
       });
 
-      const rawInputEl = document.getElementById('raw-text-input');
-      const fullAddrCheckbox = document.getElementById('opt-full-address');
-      if (fullAddrCheckbox && restoredSnap.useFullAddress) {
-        fullAddrCheckbox.checked = true;
+      const rawEl = document.getElementById('raw-text-input');
+      const fullAddrEl = document.getElementById('opt-full-address');
+      if (fullAddrEl && restoredSnapshot.useFullAddress) {
+        fullAddrEl.checked = true;
       }
 
-      if (incomingLognote) {
-        if (rawInputEl) {
-          rawInputEl.value = incomingLognote;
-          markFieldAsUpdated('rawTextInput', Date.now());
-        }
-        syncFormInputsFromData();
-        persistFormSnapshotToStorage();
-        renderAll();
-        parseRawText({ silent: false, sourceLabel: 'aitt.netlify.app (LOGNOTE)' });
-      } else if (restoredSnap.hasSavedRawText) {
-        if (rawInputEl) {
-          rawInputEl.value = restoredSnap.savedRawText;
-        }
-        syncFormInputsFromData();
-        persistFormSnapshotToStorage();
-        renderAll();
-      } else {
-        if (rawInputEl) {
-          rawInputEl.value = DEFAULT_RAW_TEXT;
-        }
-        syncFormInputsFromData();
-        persistFormSnapshotToStorage();
-        renderAll();
-      }
+      enhanceStandardInputsWithClearButton();
+      syncFormInputsFromData();
+      renderCustomFieldsUI();
+      bindFormInputListeners();
+      initLeftPanelMouseResize();
+      initCanvasMouseDrawToAdd();
+      setActualA4Zoom();
 
-      // Keep ลาก/ย่อขยายกรอบ off by default on load
       syncAdjustModeToggles(false);
       syncGlobalFontSizeControls(getRepresentativeFontSizePt());
+      renderAll();
 
-      let requestedFormId = '';
+      let initialPdfId = REPO_TEMPLATES[0].id;
       try {
-        const params = new URLSearchParams(window.location.search);
-        const fParam = (params.get('form') || '').trim().toLowerCase();
-        if (fParam === 'hpi') requestedFormId = 'repo_hpi';
-        else if (fParam === 'gsb') requestedFormId = 'repo_gsb';
-        else if (fParam === 'ags') requestedFormId = 'repo_ags';
-        else if (fParam === 'egat' || fParam === 'ghb' || fParam === 'egat-ghb') requestedFormId = 'repo_egat_ghb';
+        const storedPdfId = localStorage.getItem(ACTIVE_PDF_SELECTION_KEY) || '';
+        const isRepoId = REPO_TEMPLATES.some(t => t.id === storedPdfId);
+        if (isRepoId) {
+          initialPdfId = storedPdfId;
+        } else if (storedPdfId) {
+          const localList = await getAllSavedPdfsFromDB();
+          if (localList.some(item => item.id === storedPdfId)) {
+            initialPdfId = storedPdfId;
+          }
+        }
       } catch (e) {
-        requestedFormId = '';
+        initialPdfId = REPO_TEMPLATES[0].id;
       }
 
-      const savedPdfSelection = requestedFormId || localStorage.getItem(ACTIVE_PDF_SELECTION_KEY) || '';
-      if (savedPdfSelection) {
-        await selectPdfById(savedPdfSelection, { silent: true });
+      await selectPdfById(initialPdfId, { silent: true });
+
+      if (incomingLognote) {
+        if (rawEl) {
+          rawEl.value = incomingLognote;
+          markFieldAsUpdated('rawTextInput', Date.now());
+        }
+        parseRawText();
+        showToast('รับข้อมูล LOGNOTE จากปุ่ม AITT และกรอกลงใบงานอัตโนมัติแล้ว!', 'success');
+      } else if (restoredSnapshot.hasSavedRawText) {
+        if (rawEl) rawEl.value = restoredSnapshot.savedRawText;
+        if (restoredSnapshot.restoredAny) {
+          showToast('กู้คืนข้อมูลที่กรอกไว้ก่อนหน้านี้เรียบร้อยแล้ว', 'info');
+        }
       } else {
-        await selectPdfById(REPO_TEMPLATES[0].id, { silent: true });
-      }
-
-      setActualA4Zoom();
-      if (!hasShownStartupNoticeBefore()) {
-        openStartupNoticeModal({ markAsShown: true });
+        if (rawEl) rawEl.value = DEFAULT_RAW_TEXT;
+        persistFormSnapshotToStorage();
       }
     });
   </script>
