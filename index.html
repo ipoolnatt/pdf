@@ -720,20 +720,31 @@
             <!-- BLOCK 3: Problem, Timestamps & Solution -->
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-col justify-between space-y-1.5 min-w-0">
               <div class="space-y-1.5">
-                <div class="flex items-center justify-between gap-1.5 border-b border-slate-200 pb-1 min-h-[24px]">
-                  <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 leading-tight">
+                <div class="flex items-center justify-between gap-1 border-b border-slate-200 pb-1 min-h-[24px]">
+                  <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1 leading-tight min-w-0">
                     <i data-lucide="wrench" class="w-3.5 h-3.5 text-sky-600 shrink-0"></i>
-                    <span>3. อาการเสีย เวลา และวิธีแก้ไข</span>
+                    <span class="truncate">3. อาการเสีย เวลา และวิธีแก้ไข</span>
                   </h3>
-                  <button
-                    type="button"
-                    onclick="clearSectionData('service')"
-                    class="px-2 py-0.5 rounded-md bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer shrink-0"
-                    title="ล้างข้อมูลในหมวด 3. อาการเสีย เวลาปฏิบัติงาน และวิธีแก้ไข"
-                  >
-                    <i data-lucide="eraser" class="w-3 h-3"></i>
-                    <span>ล้าง</span>
-                  </button>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onclick="fillAllSectionDates('service')"
+                      class="px-1.5 py-0.5 rounded-md bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white border border-sky-200 text-[10px] font-semibold flex items-center gap-0.5 transition cursor-pointer"
+                      title="เพิ่มวันที่วันนี้ลงทุกช่องวันที่ของบล็อกที่ 3 พร้อมกัน"
+                    >
+                      <i data-lucide="calendar-plus" class="w-3 h-3"></i>
+                      <span>เพิ่มทุกช่อง</span>
+                    </button>
+                    <button
+                      type="button"
+                      onclick="clearSectionData('service')"
+                      class="px-2 py-0.5 rounded-md bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer"
+                      title="ล้างข้อมูลในหมวด 3. อาการเสีย เวลาปฏิบัติงาน และวิธีแก้ไข"
+                    >
+                      <i data-lucide="eraser" class="w-3 h-3"></i>
+                      <span>ล้าง</span>
+                    </button>
+                  </div>
                 </div>
 
                 <!-- Aligned Row A: Problem Description -->
@@ -747,11 +758,31 @@
                 <!-- Aligned Row B: Arrival D/T & Start D/T -->
                 <div class="grid grid-cols-2 gap-1.5 items-end">
                   <div class="aligned-field-group">
-                    <label class="aligned-field-label">Arrival D/T</label>
+                    <div class="aligned-field-label justify-between gap-1">
+                      <span class="truncate">Arrival D/T</span>
+                      <button
+                        type="button"
+                        onclick="fillTodayDateToField('arrivalDT')"
+                        class="px-1.5 py-0.2 rounded bg-sky-100 hover:bg-sky-600 text-sky-700 hover:text-white text-[9px] font-bold transition cursor-pointer shrink-0 leading-tight"
+                        title="เพิ่มวันที่วันนี้ลงช่อง Arrival D/T"
+                      >
+                        +วันที่
+                      </button>
+                    </div>
                     <input type="text" data-field="arrivalDT" placeholder="04/12/2026 14:30" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
                   </div>
                   <div class="aligned-field-group">
-                    <label class="aligned-field-label">Start D/T</label>
+                    <div class="aligned-field-label justify-between gap-1">
+                      <span class="truncate">Start D/T</span>
+                      <button
+                        type="button"
+                        onclick="fillTodayDateToField('startDT')"
+                        class="px-1.5 py-0.2 rounded bg-sky-100 hover:bg-sky-600 text-sky-700 hover:text-white text-[9px] font-bold transition cursor-pointer shrink-0 leading-tight"
+                        title="เพิ่มวันที่วันนี้ลงช่อง Start D/T"
+                      >
+                        +วันที่
+                      </button>
+                    </div>
                     <input type="text" data-field="startDT" placeholder="04/12/2026 14:35" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
                   </div>
                 </div>
@@ -759,11 +790,31 @@
                 <!-- Aligned Row C: System Fixed D/T & Finish D/T -->
                 <div class="grid grid-cols-2 gap-1.5 items-end">
                   <div class="aligned-field-group">
-                    <label class="aligned-field-label">System Fixed D/T</label>
+                    <div class="aligned-field-label justify-between gap-1">
+                      <span class="truncate">System Fixed D/T</span>
+                      <button
+                        type="button"
+                        onclick="fillTodayDateToField('fixedDT')"
+                        class="px-1.5 py-0.2 rounded bg-sky-100 hover:bg-sky-600 text-sky-700 hover:text-white text-[9px] font-bold transition cursor-pointer shrink-0 leading-tight"
+                        title="เพิ่มวันที่วันนี้ลงช่อง System Fixed D/T"
+                      >
+                        +วันที่
+                      </button>
+                    </div>
                     <input type="text" data-field="fixedDT" placeholder="04/12/2026 15:20" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
                   </div>
                   <div class="aligned-field-group">
-                    <label class="aligned-field-label">Finish D/T</label>
+                    <div class="aligned-field-label justify-between gap-1">
+                      <span class="truncate">Finish D/T</span>
+                      <button
+                        type="button"
+                        onclick="fillTodayDateToField('finishDT')"
+                        class="px-1.5 py-0.2 rounded bg-sky-100 hover:bg-sky-600 text-sky-700 hover:text-white text-[9px] font-bold transition cursor-pointer shrink-0 leading-tight"
+                        title="เพิ่มวันที่วันนี้ลงช่อง Finish D/T"
+                      >
+                        +วันที่
+                      </button>
+                    </div>
                     <input type="text" data-field="finishDT" placeholder="04/12/2026 15:30" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
                   </div>
                 </div>
@@ -781,20 +832,31 @@
             <!-- BLOCK 4: Email & Signatures -->
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-col justify-between space-y-1.5 min-w-0">
               <div class="space-y-1.5">
-                <div class="flex items-center justify-between gap-1.5 border-b border-slate-200 pb-1 min-h-[24px]">
-                  <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 leading-tight">
+                <div class="flex items-center justify-between gap-1 border-b border-slate-200 pb-1 min-h-[24px]">
+                  <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1 leading-tight min-w-0">
                     <i data-lucide="pen-tool" class="w-3.5 h-3.5 text-sky-600 shrink-0"></i>
-                    <span>4. อีเมลและลายเซ็น (Signatures)</span>
+                    <span class="truncate">4. อีเมลและลายเซ็น (Signatures)</span>
                   </h3>
-                  <button
-                    type="button"
-                    onclick="clearSectionData('signatures')"
-                    class="px-2 py-0.5 rounded-md bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer shrink-0"
-                    title="ล้างข้อมูลในหมวด 4. อีเมลและลายเซ็น (Email & Signatures)"
-                  >
-                    <i data-lucide="eraser" class="w-3 h-3"></i>
-                    <span>ล้าง</span>
-                  </button>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onclick="fillAllSectionDates('signatures')"
+                      class="px-1.5 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-[10px] font-semibold flex items-center gap-0.5 transition cursor-pointer"
+                      title="เพิ่มวันที่วันนี้ลงทุกช่องวันที่ของบล็อกที่ 4 พร้อมกัน"
+                    >
+                      <i data-lucide="calendar-plus" class="w-3 h-3"></i>
+                      <span>เพิ่มทุกช่อง</span>
+                    </button>
+                    <button
+                      type="button"
+                      onclick="clearSectionData('signatures')"
+                      class="px-2 py-0.5 rounded-md bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer"
+                      title="ล้างข้อมูลในหมวด 4. อีเมลและลายเซ็น (Email & Signatures)"
+                    >
+                      <i data-lucide="eraser" class="w-3 h-3"></i>
+                      <span>ล้าง</span>
+                    </button>
+                  </div>
                 </div>
 
                 <!-- Aligned Row A: Primary Email (Matches Block 3's Problem Description height cleanly) -->
@@ -812,7 +874,17 @@
                     <input type="text" data-field="customerSignName" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
                   </div>
                   <div class="aligned-field-group">
-                    <label class="aligned-field-label">วันที่ลูกค้าลงนาม</label>
+                    <div class="aligned-field-label justify-between gap-1">
+                      <span class="truncate">วันที่ลูกค้าลงนาม</span>
+                      <button
+                        type="button"
+                        onclick="fillTodayDateToField('customerSignDate')"
+                        class="px-1.5 py-0.2 rounded bg-emerald-100 hover:bg-emerald-600 text-emerald-700 hover:text-white text-[9px] font-bold transition cursor-pointer shrink-0 leading-tight"
+                        title="เพิ่มวันที่วันนี้ลงช่องวันที่ลูกค้าลงนาม"
+                      >
+                        +วันที่
+                      </button>
+                    </div>
                     <input type="text" data-field="customerSignDate" placeholder="04/12/2026" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
                   </div>
                 </div>
@@ -824,7 +896,17 @@
                     <input type="text" data-field="engineerSignName" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
                   </div>
                   <div class="aligned-field-group">
-                    <label class="aligned-field-label">วันที่ช่างลงนาม</label>
+                    <div class="aligned-field-label justify-between gap-1">
+                      <span class="truncate">วันที่ช่างลงนาม</span>
+                      <button
+                        type="button"
+                        onclick="fillTodayDateToField('engineerSignDate')"
+                        class="px-1.5 py-0.2 rounded bg-emerald-100 hover:bg-emerald-600 text-emerald-700 hover:text-white text-[9px] font-bold transition cursor-pointer shrink-0 leading-tight"
+                        title="เพิ่มวันที่วันนี้ลงช่องวันที่ช่างลงนาม"
+                      >
+                        +วันที่
+                      </button>
+                    </div>
                     <input type="text" data-field="engineerSignDate" placeholder="04/12/2026" style="font-family: 'TH Sarabun PSK', 'Sarabun', sans-serif;" class="form-sync aligned-input-control w-full rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-xs focus:ring-2 focus:ring-sky-500 outline-none" />
                   </div>
                 </div>
@@ -1597,13 +1679,73 @@ Solution :
       },
       service: {
         title: '3. อาการเสีย เวลาปฏิบัติงาน และวิธีแก้ไข',
-        fields: ['problemDesc', 'arrivalDT', 'startDT', 'fixedDT', 'finishDT', 'solution']
+        fields: ['problemDesc', 'arrivalDT', 'startDT', 'fixedDT', 'finishDT', 'solution'],
+        dateFields: ['arrivalDT', 'startDT', 'fixedDT', 'finishDT']
       },
       signatures: {
         title: '4. อีเมลและลายเซ็น (Email & Signatures)',
-        fields: ['primaryEmail', 'customerSignName', 'customerSignDate', 'engineerSignName', 'engineerSignDate', 'grandTotalLetter']
+        fields: ['primaryEmail', 'customerSignName', 'customerSignDate', 'engineerSignName', 'engineerSignDate', 'grandTotalLetter'],
+        dateFields: ['customerSignDate', 'engineerSignDate']
       }
     };
+
+    const DATE_FIELD_LABELS = {
+      arrivalDT: 'Arrival D/T',
+      startDT: 'Start D/T',
+      fixedDT: 'System Fixed D/T',
+      finishDT: 'Finish D/T',
+      customerSignDate: 'วันที่ลูกค้าลงนาม',
+      engineerSignDate: 'วันที่ช่างลงนาม'
+    };
+
+    function getFormattedTodayDDMMYYYY() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = String(now.getFullYear());
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function applyDateToSingleField(fieldName, todayStr) {
+      if (!Object.prototype.hasOwnProperty.call(formData, fieldName)) return;
+      const currentVal = String(formData[fieldName] || '').trim();
+      let nextVal = todayStr;
+
+      if (currentVal) {
+        if (/^\d{1,2}\/\d{1,2}\/\d{4}(?:\s+(.*))?$/.test(currentVal)) {
+          const timeSuffix = currentVal.replace(/^\d{1,2}\/\d{1,2}\/\d{4}/, '').trim();
+          nextVal = timeSuffix ? `${todayStr} ${timeSuffix}` : todayStr;
+        } else if (/^\d{1,2}:\d{2}(?::\d{2})?$/.test(currentVal)) {
+          nextVal = `${todayStr} ${currentVal}`;
+        }
+      }
+
+      formData[fieldName] = nextVal;
+      document.querySelectorAll(`.form-sync[data-field="${fieldName}"]`).forEach(el => {
+        el.value = nextVal;
+      });
+      updateClearButtonVisibilityForId(fieldName, nextVal);
+    }
+
+    function fillTodayDateToField(fieldName) {
+      const todayStr = getFormattedTodayDDMMYYYY();
+      applyDateToSingleField(fieldName, todayStr);
+      renderAll();
+      const labelText = DATE_FIELD_LABELS[fieldName] || fieldName;
+      showToast(`เพิ่มวันที่ ${todayStr} ลงช่อง "${labelText}" แล้ว`, 'success');
+    }
+
+    function fillAllSectionDates(sectionKey) {
+      const sectionCfg = SECTION_FIELD_GROUPS[sectionKey];
+      if (!sectionCfg || !Array.isArray(sectionCfg.dateFields) || !sectionCfg.dateFields.length) return;
+
+      const todayStr = getFormattedTodayDDMMYYYY();
+      sectionCfg.dateFields.forEach(fieldName => {
+        applyDateToSingleField(fieldName, todayStr);
+      });
+      renderAll();
+      showToast(`เพิ่มวันที่ ${todayStr} ลงทุกช่องใน "${sectionCfg.title}" (${sectionCfg.dateFields.length} ช่อง) แล้ว`, 'success');
+    }
 
     const DEFAULT_COORDS = {
       customerName: { label: 'Customer Name', x: 35, y: 31, size: 9, widthMm: 0, heightMm: 0, alignX: 'left', alignY: 'top' },

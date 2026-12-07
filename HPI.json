@@ -1,7 +1,6 @@
 {
   "app": "HP_CSO_CURRENT_COORDS",
-  "version": 1,
-  "exportedAt": "2026-12-05T17:02:00.307Z",
+  "version": 2,
   "coords": {
     "customerName": {
       "label": "Customer Name",
@@ -55,8 +54,8 @@
     },
     "customerAddress": {
       "label": "Address",
-      "x": 9.0,
-      "y": 52.0,
+      "x": 9,
+      "y": 52,
       "size": 9,
       "widthMm": 84.1,
       "heightMm": 9.2,
@@ -96,7 +95,7 @@
     "receivedDate": {
       "label": "Received Date",
       "x": 154.5,
-      "y": 43.8,
+      "y": 43,
       "size": 9,
       "widthMm": 31.8,
       "heightMm": 5.2,
@@ -105,8 +104,8 @@
     },
     "receivedTime": {
       "label": "Received Time",
-      "x": 190,
-      "y": 43.8,
+      "x": 190.3,
+      "y": 43,
       "size": 9,
       "widthMm": 14.2,
       "heightMm": 5.2,
@@ -145,40 +144,40 @@
     },
     "arrivalDT": {
       "label": "Arrival D/T",
-      "x": 14.3,
-      "y": 97.7,
+      "x": 7.7,
+      "y": 97.5,
       "size": 9,
-      "widthMm": 14.3,
+      "widthMm": 26,
       "heightMm": 5,
       "alignX": "center",
       "alignY": "center"
     },
     "startDT": {
       "label": "Start D/T",
-      "x": 63.3,
-      "y": 97.9,
+      "x": 58.8,
+      "y": 97.5,
       "size": 9,
-      "widthMm": 15.6,
+      "widthMm": 26.5,
       "heightMm": 5,
       "alignX": "center",
       "alignY": "center"
     },
     "fixedDT": {
       "label": "Fixed D/T",
-      "x": 115.4,
-      "y": 97.6,
+      "x": 110.1,
+      "y": 97.5,
       "size": 9,
-      "widthMm": 15.6,
+      "widthMm": 26.5,
       "heightMm": 5,
       "alignX": "center",
       "alignY": "center"
     },
     "finishDT": {
       "label": "Finish D/T",
-      "x": 167,
-      "y": 97.7,
+      "x": 161.7,
+      "y": 97.5,
       "size": 9,
-      "widthMm": 15.6,
+      "widthMm": 25.9,
       "heightMm": 5,
       "alignX": "center",
       "alignY": "center"
@@ -215,10 +214,10 @@
     },
     "customerSignDate": {
       "label": "Customer Date",
-      "x": 46,
-      "y": 280.7,
+      "x": 45.7,
+      "y": 279.5,
       "size": 9,
-      "widthMm": 24.3,
+      "widthMm": 25.7,
       "heightMm": 5,
       "alignX": "center",
       "alignY": "center"
@@ -235,13 +234,14 @@
     },
     "engineerSignDate": {
       "label": "Engineer Date",
-      "x": 149.8,
-      "y": 279.7,
+      "x": 148.5,
+      "y": 279.5,
       "size": 9,
-      "widthMm": 23.2,
+      "widthMm": 26.1,
       "heightMm": 5,
       "alignX": "center",
       "alignY": "center"
     }
-  }
+  },
+  "customFields": []
 }

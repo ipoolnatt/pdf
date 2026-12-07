@@ -85,7 +85,7 @@
     "receivedDate": {
       "label": "Received Date",
       "x": 15.6,
-      "y": 96.4,
+      "y": 95.5,
       "size": 9,
       "widthMm": 23.3,
       "heightMm": 5.2,
@@ -95,7 +95,7 @@
     "receivedTime": {
       "label": "Received Time",
       "x": 41.6,
-      "y": 96.2,
+      "y": 96,
       "size": 9,
       "widthMm": 14.2,
       "heightMm": 5.2,
@@ -135,7 +135,7 @@
     "startDT": {
       "label": "Start D/T",
       "x": 61.4,
-      "y": 96.1,
+      "y": 95.5,
       "size": 9,
       "widthMm": 23.8,
       "heightMm": 5,
@@ -145,7 +145,7 @@
     "finishDT": {
       "label": "Finish D/T",
       "x": 107.8,
-      "y": 95.6,
+      "y": 95.5,
       "size": 9,
       "widthMm": 23.3,
       "heightMm": 5,
