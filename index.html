@@ -1577,121 +1577,133 @@
     <!-- RIGHT PANEL: LIVE TRUE-SCALE A4 PREVIEW -->
     <section id="preview-wrapper" class="flex-1 bg-slate-300/80 overflow-auto p-4 sm:p-6 relative">
       
-      <!-- Sticky Top Toolbar: Mouse Add/Delete Field Controls, Font Style & Size, True A4 & Zoom -->
-      <div class="no-print sticky top-0 z-30 mb-4 bg-slate-800/95 backdrop-blur text-white px-3 py-1.5 rounded-2xl sm:rounded-full shadow-lg flex flex-wrap items-center justify-center gap-1.5 text-xs w-fit mx-auto max-w-full">
-        <!-- Drag & Resize Frame Toggle on PDF Header Bar -->
-        <button
-          type="button"
-          id="btn-adjust-mode-top"
-          onclick="syncAdjustModeToggles(!isAdjustMode)"
-          aria-pressed="false"
-          class="bg-slate-700 hover:bg-amber-600 text-slate-100 px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1 cursor-pointer transition shrink-0"
-          title="เปิด/ปิด โหมดลากและย่อ/ขยายกรอบบนหน้า PDF"
-        >
-          <i data-lucide="toggle-left" id="toggle-adjust-icon-top" class="w-3.5 h-3.5 text-slate-300 transition-colors"></i>
-          <span>ลาก/ย่อขยายกรอบ</span>
-        </button>
-        <div class="h-3.5 w-px bg-slate-600 hidden sm:block"></div>
-        <!-- Mouse Add & Edit/Delete Field Controls on PDF Sheet -->
-        <button
-          type="button"
-          id="btn-draw-field-mode"
-          onclick="toggleDrawFieldMode()"
-          aria-pressed="false"
-          class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1 cursor-pointer transition shrink-0"
-          title="กดแล้วใช้เมาส์ลากวาดกรอบบนหน้า PDF เพื่อเพิ่ม Field ใหม่"
-        >
-          <i data-lucide="plus-square" class="w-3 h-3"></i>
-          <span>ลากเมาส์เพิ่ม Field</span>
-        </button>
-        <button
-          type="button"
-          id="btn-edit-selected-text"
-          onclick="startInlineEditSelectedField()"
-          class="hidden bg-sky-500 hover:bg-sky-400 text-slate-950 px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1 cursor-pointer transition shrink-0"
-          title="แก้ไขข้อความของ Field ที่เลือกอยู่บนหน้า PDF โดยตรง"
-        >
-          <i data-lucide="pencil" class="w-3 h-3"></i>
-          <span>แก้ข้อความ</span>
-        </button>
-        <button
-          type="button"
-          id="btn-delete-selected-field"
-          onclick="deleteSelectedCanvasField()"
-          class="hidden bg-rose-600 hover:bg-rose-500 text-white px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1 cursor-pointer transition shrink-0"
-          title="ลบ Field ที่กำลังเลือกอยู่บนหน้า PDF"
-        >
-          <i data-lucide="trash-2" class="w-3 h-3"></i>
-          <span>ลบ Field ที่เลือก</span>
-        </button>
-        <div class="h-3.5 w-px bg-slate-600 hidden sm:block"></div>
+      <!-- Sticky Top Header Container: Keeps both the PDF Action Bar & Form Switcher Bar pinned together while scrolling -->
+      <div class="no-print sticky top-0 z-30 mb-4 flex flex-col items-center gap-2 w-fit mx-auto max-w-full">
+        <!-- Primary Toolbar: Mouse Add/Delete Field Controls, Font Style & Size, True A4 & Zoom -->
+        <div class="bg-slate-800/95 backdrop-blur text-white px-3 py-1.5 rounded-2xl sm:rounded-full shadow-lg flex flex-wrap items-center justify-center gap-1.5 text-xs max-w-full">
+          <!-- Drag & Resize Frame Toggle on PDF Header Bar -->
+          <button
+            type="button"
+            id="btn-adjust-mode-top"
+            onclick="syncAdjustModeToggles(!isAdjustMode)"
+            aria-pressed="false"
+            class="bg-slate-700 hover:bg-amber-600 text-slate-100 px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1 cursor-pointer transition shrink-0"
+            title="เปิด/ปิด โหมดลากและย่อ/ขยายกรอบบนหน้า PDF"
+          >
+            <i data-lucide="toggle-left" id="toggle-adjust-icon-top" class="w-3.5 h-3.5 text-slate-300 transition-colors"></i>
+            <span>ลาก/ย่อขยายกรอบ</span>
+          </button>
+          <div class="h-3.5 w-px bg-slate-600 hidden sm:block"></div>
+          <!-- Mouse Add & Edit/Delete Field Controls on PDF Sheet -->
+          <button
+            type="button"
+            id="btn-draw-field-mode"
+            onclick="toggleDrawFieldMode()"
+            aria-pressed="false"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1 cursor-pointer transition shrink-0"
+            title="กดแล้วใช้เมาส์ลากวาดกรอบบนหน้า PDF เพื่อเพิ่ม Field ใหม่"
+          >
+            <i data-lucide="plus-square" class="w-3 h-3"></i>
+            <span>ลากเมาส์เพิ่ม Field</span>
+          </button>
+          <button
+            type="button"
+            id="btn-edit-selected-text"
+            onclick="startInlineEditSelectedField()"
+            class="hidden bg-sky-500 hover:bg-sky-400 text-slate-950 px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1 cursor-pointer transition shrink-0"
+            title="แก้ไขข้อความของ Field ที่เลือกอยู่บนหน้า PDF โดยตรง"
+          >
+            <i data-lucide="pencil" class="w-3 h-3"></i>
+            <span>แก้ข้อความ</span>
+          </button>
+          <button
+            type="button"
+            id="btn-delete-selected-field"
+            onclick="deleteSelectedCanvasField()"
+            class="hidden bg-rose-600 hover:bg-rose-500 text-white px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1 cursor-pointer transition shrink-0"
+            title="ลบ Field ที่กำลังเลือกอยู่บนหน้า PDF"
+          >
+            <i data-lucide="trash-2" class="w-3 h-3"></i>
+            <span>ลบ Field ที่เลือก</span>
+          </button>
+          <div class="h-3.5 w-px bg-slate-600 hidden sm:block"></div>
 
-        <!-- Quick Font Style Toolbar on Top Preview Bar (Applies to Selected Field or All Fields) -->
-        <div class="flex items-center gap-0.5 bg-slate-700/90 border border-slate-500/80 rounded-full px-1.5 py-0.5 shrink-0" title="รูปแบบตัวอักษร (หากเลือกช่องจะปรับเฉพาะช่องนั้น หากไม่เลือกจะปรับทุกช่อง)">
-          <button
-            type="button"
-            data-top-weight="300"
-            onclick="applyQuickToolbarWeight('300')"
-            class="top-style-weight-btn px-1.5 py-0.2 rounded-full text-[10px] font-light hover:bg-slate-600 cursor-pointer transition"
-            title="ตัวบาง (Light)"
-          >
-            บาง
+          <!-- Quick Font Style Toolbar on Top Preview Bar (Applies to Selected Field or All Fields) -->
+          <div class="flex items-center gap-0.5 bg-slate-700/90 border border-slate-500/80 rounded-full px-1.5 py-0.5 shrink-0" title="รูปแบบตัวอักษร (หากเลือกช่องจะปรับเฉพาะช่องนั้น หากไม่เลือกจะปรับทุกช่อง)">
+            <button
+              type="button"
+              data-top-weight="300"
+              onclick="applyQuickToolbarWeight('300')"
+              class="top-style-weight-btn px-1.5 py-0.2 rounded-full text-[10px] font-light hover:bg-slate-600 cursor-pointer transition"
+              title="ตัวบาง (Light)"
+            >
+              บาง
+            </button>
+            <button
+              type="button"
+              data-top-weight="400"
+              onclick="applyQuickToolbarWeight('400')"
+              class="top-style-weight-btn px-1.5 py-0.2 rounded-full text-[10px] font-normal hover:bg-slate-600 cursor-pointer transition"
+              title="ตัวปกติ (Regular)"
+            >
+              ปกติ
+            </button>
+            <button
+              type="button"
+              data-top-weight="700"
+              onclick="applyQuickToolbarWeight('700')"
+              class="top-style-weight-btn px-1.5 py-0.2 rounded-full text-[10px] font-bold hover:bg-slate-600 cursor-pointer transition"
+              title="ตัวหนา (Bold)"
+            >
+              B
+            </button>
+            <button
+              type="button"
+              id="top-style-italic-btn"
+              onclick="applyQuickToolbarToggle('italic')"
+              class="px-1.5 py-0.2 rounded-full text-[10px] italic font-serif hover:bg-slate-600 cursor-pointer transition"
+              title="ตัวเอียง (Italic)"
+            >
+              I
+            </button>
+            <button
+              type="button"
+              id="top-style-underline-btn"
+              onclick="applyQuickToolbarToggle('underline')"
+              class="px-1.5 py-0.2 rounded-full text-[10px] underline hover:bg-slate-600 cursor-pointer transition"
+              title="ขีดเส้นใต้ (Underline)"
+            >
+              U
+            </button>
+          </div>
+
+          <!-- Global Font Size Quick Adjust on Top Preview Bar -->
+          <div class="flex items-center gap-1 bg-slate-700/90 border border-slate-500/80 rounded-full px-2 py-0.5 shrink-0" title="ปรับขนาดตัวหนังสือทั้งหมดพร้อมกัน">
+            <i data-lucide="type" class="w-3 h-3 text-sky-300"></i>
+            <button type="button" onclick="stepAllFontSizes(-0.5)" class="hover:text-sky-300 font-bold px-1 cursor-pointer" title="ลดขนาดตัวหนังสือทั้งหมด 0.5pt">-</button>
+            <span id="top-global-font-label" class="font-mono text-[11px] text-sky-200 min-w-[38px] text-center">9pt</span>
+            <button type="button" onclick="stepAllFontSizes(0.5)" class="hover:text-sky-300 font-bold px-1 cursor-pointer" title="เพิ่มขนาดตัวหนังสือทั้งหมด 0.5pt">+</button>
+          </div>
+          <div class="h-3.5 w-px bg-slate-600 hidden sm:block"></div>
+          <button type="button" onclick="changeZoom(-0.1)" class="hover:text-sky-400 p-0.5 cursor-pointer" title="ย่อ"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
+          <span id="zoom-level-label" class="font-mono w-11 text-center">100%</span>
+          <button type="button" onclick="changeZoom(0.1)" class="hover:text-sky-400 p-0.5 cursor-pointer" title="ขยาย"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
+          <button type="button" onclick="setActualA4Zoom()" class="text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-2.5 py-0.5 rounded-full cursor-pointer transition" title="แสดงขนาดจริง A4 (210mm x 297mm / 100%)">
+            ขนาดจริง A4 (100%)
           </button>
-          <button
-            type="button"
-            data-top-weight="400"
-            onclick="applyQuickToolbarWeight('400')"
-            class="top-style-weight-btn px-1.5 py-0.2 rounded-full text-[10px] font-normal hover:bg-slate-600 cursor-pointer transition"
-            title="ตัวปกติ (Regular)"
-          >
-            ปกติ
-          </button>
-          <button
-            type="button"
-            data-top-weight="700"
-            onclick="applyQuickToolbarWeight('700')"
-            class="top-style-weight-btn px-1.5 py-0.2 rounded-full text-[10px] font-bold hover:bg-slate-600 cursor-pointer transition"
-            title="ตัวหนา (Bold)"
-          >
-            B
-          </button>
-          <button
-            type="button"
-            id="top-style-italic-btn"
-            onclick="applyQuickToolbarToggle('italic')"
-            class="px-1.5 py-0.2 rounded-full text-[10px] italic font-serif hover:bg-slate-600 cursor-pointer transition"
-            title="ตัวเอียง (Italic)"
-          >
-            I
-          </button>
-          <button
-            type="button"
-            id="top-style-underline-btn"
-            onclick="applyQuickToolbarToggle('underline')"
-            class="px-1.5 py-0.2 rounded-full text-[10px] underline hover:bg-slate-600 cursor-pointer transition"
-            title="ขีดเส้นใต้ (Underline)"
-          >
-            U
+          <button type="button" onclick="autoFitZoom()" class="text-[11px] bg-slate-700 hover:bg-slate-600 px-2 py-0.5 rounded-full cursor-pointer" title="ย่อ/ขยายให้พอดีความกว้างหน้าจอ">
+            พอดีจอ
           </button>
         </div>
 
-        <!-- Global Font Size Quick Adjust on Top Preview Bar -->
-        <div class="flex items-center gap-1 bg-slate-700/90 border border-slate-500/80 rounded-full px-2 py-0.5 shrink-0" title="ปรับขนาดตัวหนังสือทั้งหมดพร้อมกัน">
-          <i data-lucide="type" class="w-3 h-3 text-sky-300"></i>
-          <button type="button" onclick="stepAllFontSizes(-0.5)" class="hover:text-sky-300 font-bold px-1 cursor-pointer" title="ลดขนาดตัวหนังสือทั้งหมด 0.5pt">-</button>
-          <span id="top-global-font-label" class="font-mono text-[11px] text-sky-200 min-w-[38px] text-center">9pt</span>
-          <button type="button" onclick="stepAllFontSizes(0.5)" class="hover:text-sky-300 font-bold px-1 cursor-pointer" title="เพิ่มขนาดตัวหนังสือทั้งหมด 0.5pt">+</button>
+        <!-- Pinned Quick PDF + JSON Template Switcher Bar -->
+        <div class="bg-white/95 backdrop-blur border border-emerald-200/90 px-3 py-1.5 rounded-2xl sm:rounded-full shadow-md flex flex-wrap items-center justify-center gap-1.5 text-xs max-w-full">
+          <span class="text-[11px] font-bold text-emerald-900 flex items-center gap-1 px-1 shrink-0">
+            <i data-lucide="file-check-2" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>ฟอร์ม PDF</span>
+          </span>
+          <div id="preview-top-global-pdf-buttons" class="flex flex-wrap items-center justify-center gap-1" role="group" aria-label="สลับฟอร์ม PDF ในระบบ"></div>
         </div>
-        <div class="h-3.5 w-px bg-slate-600 hidden sm:block"></div>
-        <button type="button" onclick="changeZoom(-0.1)" class="hover:text-sky-400 p-0.5 cursor-pointer" title="ย่อ"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
-        <span id="zoom-level-label" class="font-mono w-11 text-center">100%</span>
-        <button type="button" onclick="changeZoom(0.1)" class="hover:text-sky-400 p-0.5 cursor-pointer" title="ขยาย"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
-        <button type="button" onclick="setActualA4Zoom()" class="text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-2.5 py-0.5 rounded-full cursor-pointer transition" title="แสดงขนาดจริง A4 (210mm x 297mm / 100%)">
-          ขนาดจริง A4 (100%)
-        </button>
-        <button type="button" onclick="autoFitZoom()" class="text-[11px] bg-slate-700 hover:bg-slate-600 px-2 py-0.5 rounded-full cursor-pointer" title="ย่อ/ขยายให้พอดีความกว้างหน้าจอ">
-          พอดีจอ
-        </button>
       </div>
 
       <!-- True-Size Bounding Stage so scrollbars match exact scaled 210mm x 297mm dimensions -->
@@ -3969,6 +3981,29 @@ Solution :
       }
 
       const currentSelectedId = activeGlobalPdfId || activeSavedPdfId || '';
+
+      const previewTopButtonsEl = document.getElementById('preview-top-global-pdf-buttons');
+      if (previewTopButtonsEl) {
+        previewTopButtonsEl.innerHTML = REPO_TEMPLATES.map(item => {
+          const isSelected = item.id === currentSelectedId;
+          return `
+            <button
+              type="button"
+              onclick="selectPdfById('${escapeHtml(item.id)}')"
+              aria-pressed="${isSelected}"
+              title="${escapeHtml(item.name)} — ${escapeHtml(item.description || '')}"
+              class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer border ${
+                isSelected
+                  ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
+                  : 'bg-emerald-50/80 hover:bg-emerald-100 text-emerald-950 border-emerald-200'
+              }"
+            >
+              <i data-lucide="file-text" class="w-3 h-3 shrink-0 ${isSelected ? 'text-white' : 'text-emerald-600'}"></i>
+              <span>${escapeHtml(item.shortLabel || item.name)}</span>
+            </button>
+          `;
+        }).join('');
+      }
 
       const sidebarButtonsEl = document.getElementById('sidebar-global-pdf-buttons');
       if (sidebarButtonsEl) {
