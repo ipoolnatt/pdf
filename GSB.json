@@ -84,10 +84,10 @@
     },
     "arrivalDT": {
       "label": "Arrival D/T",
-      "x": 123.9,
+      "x": 131.5,
       "y": 70.2,
       "size": 9,
-      "widthMm": 36.8,
+      "widthMm": 29,
       "heightMm": 5,
       "alignX": "center",
       "alignY": "center"
@@ -97,7 +97,7 @@
       "x": 131.5,
       "y": 61.5,
       "size": 9,
-      "widthMm": 28.6,
+      "widthMm": 29,
       "heightMm": 5,
       "alignX": "center",
       "alignY": "center"
